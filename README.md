@@ -1,3 +1,5 @@
+<img src="custom_components/smart_floor_heating/brand/icon.png" alt="Heat rising from a floor heating pipe" width="96">
+
 # Smart Floor Heating Thermostat
 
 A Home Assistant integration that turns a room temperature sensor and one or more valve actuators into a thermostat made for **water-based (hydronic) floor heating**.
@@ -13,7 +15,7 @@ The goal is a temperature that stays as even as possible at the target. The numb
 - **Knows the valve travel time**: you enter the time for full opening and full closing.
 - **Manual control**: open or close the valve for a set time, or until you resume automatic control.
 
-Everything runs locally.
+Everything runs locally. The user interface is available in English, Swedish and Finnish.
 
 ## Requirements
 
@@ -31,6 +33,8 @@ Everything runs locally.
 **With HACS:** once the project is published on GitHub, add `https://github.com/christerrex/floor-heating` as a custom repository of the type *Integration*, install it and restart Home Assistant.
 
 Then go to **Settings → Devices & services → Add integration** and search for *Smart Floor Heating Thermostat*. Add it once for each heating zone.
+
+Home Assistant shows the icon of the integration if the version supports icons that are included in custom integrations. 2026.10 does, 2026.1 does not.
 
 ## Settings
 
@@ -86,7 +90,7 @@ A cycle ends early if the room exceeds the excess limit. It never runs when the 
 1. **The predicted temperature**: the room temperature plus the effect of the heat that is stored in the floor. This is what closes the valve early when the target has been raised.
 2. **The balance opening**: the opening that replaces exactly the heat that the room loses. This is the integral part. It is corrected only when the room does not behave as predicted, so it does not build up while the room is heating towards a new target.
 
-The model learns continuously, also from comfort cycles and manual openings. It does not learn when the thermostat is off, the sensor is missing or an actuator does not follow. Sudden changes, such as an open window, have limited influence.
+The model learns continuously, also from comfort cycles and manual openings. It does not learn when the thermostat is off, the sensor is missing or an actuator does not follow. Sudden changes, such as an open window, have limited influence. Learning also pauses while something else heats the room, see [Other heat in the room](#other-heat-in-the-room).
 
 After you raise the target, a slow floor gets close within some hours and takes the last few tenths carefully instead of overshooting. Sunshine, cooking or a fireplace can still heat the room above the target, because the thermostat can only close the valve.
 
@@ -123,6 +127,20 @@ The valve opens briefly about twice an hour, in total about a fifth of the time.
 
 The charts come from simulations with the real control code, see [Simulation results](docs/DESIGN.md#simulation-results). Your room will behave somewhat differently. To see the same curves for your own room, add the climate entity and the sensors **Predicted temperature** and **Valve state** to a history graph card.
 
+### Other heat in the room
+
+The thermostat does not need to know about other heaters, but they affect it:
+
+| Other heat | What happens |
+| --- | --- |
+| Constant heat, or a heater set to the same or a lower temperature | The room stays close to the target. The balance opening adapts. |
+| A heater set to a *higher* temperature than the floor heating | The heater takes over, the valve is almost always closed and **the floor gets cold**, apart from comfort cycles. Set the heater lower than the floor heating. |
+| A stove, or strong sunshine | The valve closes, but the room can still get too warm. Expect a small dip, about 0.3 °C, when the stove has gone out. |
+
+So that the heat from a stove is not mistaken for heat from the floor, learning pauses when the room is more than 0.5 °C above the target, and for 3 hours afterwards. The control itself continues. A lowered target does not cause a pause.
+
+If the thermostat learned with a version before 0.6 in a room with a stove, press **Reset learning** once.
+
 ### Turning it off
 
 Turn off the **Predictive control** switch to use only the initial hysteresis. Press **Reset learning** after changing the floor, the actuators or the sensor.
@@ -130,6 +148,8 @@ Turn off the **Predictive control** switch to use only the initial hysteresis. P
 [docs/DESIGN.md](docs/DESIGN.md) has the model, the control rules and simulation results.
 
 ## Entities
+
+The names below are the English ones. Home Assistant shows them in your language, and also uses the language of the system for the entity IDs of a newly added thermostat. The entity IDs of existing thermostats do not change.
 
 | Entity | Description |
 | --- | --- |
@@ -193,7 +213,7 @@ automation:
 
 - **Sensor failure:** if the temperature is unavailable for 10 minutes, the valve moves to the position chosen as *Failsafe mode* until the sensor is back. Until then, it is controlled with the last known temperature. Turning the thermostat off and manual control still work. Impossible values, such as -127 °C from a disconnected sensor, count as unavailable. So does a sensor that has been silent for the *Frozen sensor timeout* while the valve was open. Increase the timeout, or turn it off, if your sensor only reports when the value changes.
 - **Slow heating:** the first heating of a cold house can take days or weeks. The valve then stays open and the control adapts; nothing needs to be changed. If the room stops getting warmer before it is close to the target, a warning appears under **Settings → Repairs**. It disappears when the room gets warmer.
-- **Restart:** target, mode, manual control and learned values are kept. A comfort cycle in progress ends. When Home Assistant is stopped, the actuators stay as they are.
+- **Restart:** target, mode, manual control and learned values are kept. They are saved when something changes, at least every 30 minutes and when Home Assistant stops, so a power cut costs at most half an hour of learning. The control works at once after a restart, and learning continues after about an hour of new measurements. A comfort cycle in progress ends. When Home Assistant is stopped, the actuators stay as they are.
 - **Actuators:** an actuator that is not in the commanded position is commanded again, normally within 30 seconds. If it does not follow, the attempts become less frequent and the log warns. Use the thermostat for manual control, not the actuator's own switch.
 - **Removal:** removing a thermostat closes its valves and deletes what it has learned.
 
@@ -211,7 +231,7 @@ See [SECURITY.md](SECURITY.md) for the assessment of safety, security, modules a
 | The heating stops for a while although the room is cold, and `control_reason` is `sensor_fault` | The sensor is unavailable or silent. If it only reports changes, increase the *Frozen sensor timeout*. |
 | The valve moves very often | That is how the temperature is kept even. Increase the minimum cycle time if the actuator is noisy or its relay wears out. |
 | The valve is open although the room is warm | See `control_reason`. It is probably a comfort cycle or manual control. |
-| Learning progress does not increase | The thermostat must be on, and the sensor and all actuators must be available. |
+| Learning progress does not increase | The thermostat must be on, and the sensor and all actuators must be available. Learning also pauses when the room is more than 0.5 °C too warm. |
 | The valve works backwards | Change *Normally open actuators*. |
 
 For a detailed log:
@@ -221,6 +241,10 @@ logger:
   logs:
     custom_components.smart_floor_heating: debug
 ```
+
+## Changes
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## Development
 

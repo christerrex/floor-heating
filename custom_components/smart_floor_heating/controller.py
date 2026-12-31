@@ -13,6 +13,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     ATTR_ENTITY_ID,
     ATTR_UNIT_OF_MEASUREMENT,
+    EVENT_HOMEASSISTANT_STOP,
     STATE_ON,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
@@ -63,6 +64,7 @@ from .const import (
     MAX_RETRY_TICKS,
     PLAUSIBLE_TEMPERATURES,
     RETRIES_BEFORE_WARNING,
+    SAVE_INTERVAL,
     SENSOR_BURST,
     SENSOR_GRACE,
     SENSOR_INTERVAL,
@@ -203,6 +205,7 @@ class FloorHeatingController:
         # Per actuator that does not follow: failed commands, ticks to wait.
         self._retries: dict[str, tuple[int, int]] = {}
         self._travel = self._new_travel()
+        self._saved = now
         self._store = get_store(hass, entry.entry_id)
         self._listeners: list[CALLBACK_TYPE] = []
         self._unsubscribe: list[CALLBACK_TYPE] = []
@@ -227,6 +230,7 @@ class FloorHeatingController:
                 self.hass, [self._sensor], self._async_sensor_changed
             ),
             async_track_time_interval(self.hass, self._async_tick, TICK),
+            self.hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, self._async_ha_stop),
         ]
         self._evaluate(sync=True)
 
@@ -263,6 +267,17 @@ class FloorHeatingController:
             self._closing.total_seconds(),
             is_open=self.valve_open,
         )
+
+    @callback
+    def _save(self) -> None:
+        """Save soon. Several changes are saved together."""
+        self._saved = dt_util.utcnow()
+        self._store.async_delay_save(self._data, SAVE_DELAY)
+
+    @callback
+    def _async_ha_stop(self, _event: Event) -> None:
+        """Save what was learned; Home Assistant writes it before it exits."""
+        self._save()
 
     @callback
     def _data(self) -> dict[str, Any]:
@@ -351,6 +366,7 @@ class FloorHeatingController:
         self._valve_changed += correction
         self._hold_until += correction
         self._sensor_evaluated += correction
+        self._saved += correction
         self._travel.shift(correction.total_seconds())
         if self.comfort_until:
             self.comfort_until += correction
@@ -418,7 +434,7 @@ class FloorHeatingController:
     @callback
     def _changed(self) -> None:
         self._evaluate(force=True)
-        self._store.async_delay_save(self._data, SAVE_DELAY)
+        self._save()
 
     # State for entities
 
@@ -468,6 +484,8 @@ class FloorHeatingController:
     def _async_tick(self, _now: datetime) -> None:
         self._read_sensor(self.hass.states.get(self._sensor))
         self._evaluate(sync=True)
+        if dt_util.utcnow() - self._saved >= SAVE_INTERVAL:
+            self._save()
 
     @callback
     def _async_deadline(self, _now: datetime) -> None:
@@ -551,6 +569,7 @@ class FloorHeatingController:
             now.timestamp(),
             self._travel.position(middle),
             self.temperature if self._sensor_lost is None else None,
+            target=self.target,
             learn=self.hvac_mode != HVACMode.OFF and self._actuators_ok,
         )
 
@@ -661,7 +680,7 @@ class FloorHeatingController:
         self._valve_changed = now
         self._hold_until = now + self._min_phase
         self._travel.command(is_open, now.timestamp())
-        self._store.async_delay_save(self._data, SAVE_DELAY)
+        self._save()
 
     def _actual_open(self, entity_id: str) -> bool | None:
         """Return the reported actuator position, None if not known."""

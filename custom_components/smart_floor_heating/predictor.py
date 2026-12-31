@@ -48,6 +48,12 @@ PRIOR_INFORMATION = 0.1
 # A larger change in one window is caused by something else than the floor.
 MAX_WINDOW_CHANGE = 3.0
 
+# In a room that is this much (°C) above the target, something else gives heat, such
+# as a stove or the sun. Learning from it would credit the floor with that heat, so
+# it pauses until this many hours after the room was last that warm.
+FOREIGN_HEAT_MARGIN = 0.5
+FOREIGN_HEAT_HOURS = 3.0
+
 # Time constant of the estimate of the balance.
 OBSERVER_HOURS = 1.0
 # A longer time between two measurements is a gap.
@@ -114,6 +120,10 @@ class PredictiveControl:
         # Valve time (hours) that may be owed before the valve is moved.
         self._max_debt = max(min_phase_seconds, 300) / HOUR / 4
         self._last: float | None = None
+        # When learning may continue after heat from something else.
+        self._foreign_until = -math.inf
+        # The target that explains the present temperature.
+        self._warm_target: float | None = None
         # Time and valve opening (hours) since the last decision.
         self._pending = (0.0, 0.0)
         self._start()
@@ -230,13 +240,29 @@ class PredictiveControl:
     # Measurements
 
     def advance(
-        self, now: float, position: float, temp: float | None, *, learn: bool = True
+        self,
+        now: float,
+        position: float,
+        temp: float | None,
+        *,
+        target: float | None = None,
+        learn: bool = True,
     ) -> None:
-        """Follow the room until now; `position` applies since the last call."""
+        """Follow the room until now; `position` applies since the last call.
+
+        With a `target`, learning pauses when the room is so warm that something
+        else than the floor must be heating it.
+        """
+        if temp is not None and target is not None:
+            self._detect_foreign_heat(now, temp, target)
         last, self._last = self._last, now
         if last is None or now <= last:
             if last is not None and now < last:
-                self._windows.clear()  # The clock was set back
+                # The clock was set back
+                self._windows.clear()
+                self._foreign_until = min(
+                    self._foreign_until, now + FOREIGN_HEAT_HOURS * HOUR
+                )
             return
         hours = (now - last) / HOUR
         for fit in self._fits:
@@ -250,11 +276,23 @@ class PredictiveControl:
         if hours > MAX_STEP_HOURS:
             # Not running, or the clock was set forward: unknown what happened.
             self._windows.clear()
-        elif learn and self.enabled:
+        elif learn and self.enabled and now >= self._foreign_until:
             self._observed_hours += hours
             self._learn(temp, now)
         else:
             self._windows.clear()
+
+    def _detect_foreign_heat(self, now: float, temp: float, target: float) -> None:
+        """Pause the learning in a room that the floor cannot have made this warm.
+
+        After the target has been lowered, the room is also too warm, but because of
+        the floor. The old target therefore applies until the room has cooled down.
+        """
+        if self._warm_target is None or temp <= target + FOREIGN_HEAT_MARGIN:
+            self._warm_target = target
+        self._warm_target = max(self._warm_target, target)
+        if temp > self._warm_target + FOREIGN_HEAT_MARGIN:
+            self._foreign_until = now + FOREIGN_HEAT_HOURS * HOUR
 
     def _observe(self, temp: float, hours: float) -> None:
         """Correct the balance when the room does not follow the prediction."""

@@ -264,6 +264,18 @@ async def test_takes_over_from_hysteresis_and_reset(zone):
     assert zone.state("sensor.bathroom_learning_progress").state == "0"
 
 
+async def test_learning_pauses_in_a_room_that_is_too_warm(zone):
+    await zone.setup(23.0, **NO_COMFORT)
+    progress = "sensor.bathroom_learning_progress"
+    for _ in range(16):
+        await zone.advance(minutes=15)
+    assert zone.state(progress).state == "0"
+    await zone.set_temp(21.0)
+    for _ in range(24):
+        await zone.advance(minutes=15)
+    assert int(zone.state(progress).state) > 15
+
+
 async def test_upgrade_from_first_version(zone, hass, hass_storage):
     """Settings are kept, the old model is dropped and old sensors are removed."""
     await zone.setup(20.0)

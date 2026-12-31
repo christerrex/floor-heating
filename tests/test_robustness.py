@@ -4,8 +4,14 @@ from datetime import timedelta
 import logging
 import math
 import random
+from unittest.mock import patch
 
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import (
+    EVENT_HOMEASSISTANT_FINAL_WRITE,
+    EVENT_HOMEASSISTANT_STOP,
+)
+from homeassistant.core import CoreState
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.util import dt as dt_util
 import pytest
@@ -184,6 +190,47 @@ async def test_damaged_storage(zone, hass, hass_storage, damage):
     await zone.advance(hours=1)
     assert zone.is_open
     assert zone.state().state == "heat"
+
+
+async def warm_up(zone, hours):
+    """Heat a cold room, so slowly that the valve never moves."""
+    await zone.setup(15.0)
+    for minute in range(hours * 60):
+        await zone.set_temp(round(15 + minute / 300, 1))
+        await zone.advance(minutes=1)
+    assert zone.is_open
+
+
+async def test_learning_is_saved_regularly(zone, hass_storage):
+    """A power cut during a long warm-up must not cost more than half an hour."""
+    await warm_up(zone, 10)
+    stored = hass_storage[f"{DOMAIN}.{zone.entry.entry_id}"]["data"]
+    assert 9.4 < stored["control"]["observed_hours"] <= 10
+    assert stored["valve_open"]
+
+
+async def test_learning_is_saved_when_home_assistant_stops(zone, hass, hass_storage):
+    await warm_up(zone, 4)
+    await zone.advance(minutes=20)
+    live = zone.entry.runtime_data.control
+    hass.set_state(CoreState.stopping)
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STOP)
+    await hass.async_block_till_done()
+    hass.set_state(CoreState.final_write)
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_FINAL_WRITE)
+    await hass.async_block_till_done()
+    stored = hass_storage[f"{DOMAIN}.{zone.entry.entry_id}"]["data"]["control"]
+    assert stored == live.as_dict()
+    hass.set_state(CoreState.running)
+
+
+async def test_steady_room_is_not_saved_too_often(zone):
+    await zone.setup(23.0, comfort_interval_minutes=2880)
+    store = zone.entry.runtime_data._store
+    with patch.object(store, "async_delay_save") as save:
+        for _ in range(24 * 60):
+            await zone.advance(minutes=1)
+    assert 46 <= save.call_count <= 48
 
 
 async def test_unresponsive_actuator_is_not_flooded(zone, hass, caplog):

@@ -1,6 +1,6 @@
 # Safety and security
 
-Assessment of version 0.5.0, made in December 2026 with Home Assistant 2026.10.4 and 2026.1.2. It is based on a code review, static analysis, automated tests and simulations. It has not been tested on real actuators and floors, and it is not a certification.
+Assessment of version 0.6.0, made in December 2026 with Home Assistant 2026.10.4 and 2026.1.2. It is based on a code review, static analysis, automated tests and simulations. It has not been tested on real actuators and floors, and it is not a certification.
 
 **Summary:** no known vulnerabilities, no third-party modules in use and a negligible load on Home Assistant. The remaining risks are physical: software cannot replace the overheating protection of the heating system.
 
@@ -21,6 +21,7 @@ Assessment of version 0.5.0, made in December 2026 with Home Assistant 2026.10.4
 | The room does not get warmer although it is heated | A repair issue is shown after 48 hours (adjustable). The heating continues. |
 | Actuator does not follow | It is commanded again, first after 30 seconds and then at growing intervals up to about 10 minutes. The log warns once. |
 | Clock set back, for example after a power cut | Stored times are moved along, so the valve is not locked in its position. |
+| Power cut, or Home Assistant crashes | At most the last 30 minutes of learning are lost. The settings are kept. |
 | Stored data damaged | The thermostat starts with the initial settings and the log warns. |
 | Thermostat removed | Its valves are closed. |
 
@@ -82,7 +83,7 @@ Measured in a simulated zone with a temperature report every minute:
 | CPU | Less than 2 seconds per day on the development computer, including the simulation. Expect more on a Raspberry Pi, but still a negligible part of the day. |
 | Memory | About 0.1 MB, and the learned model does not grow |
 | Database | About 2,200 state changes per day |
-| Storage | About 100 writes of 3 kB per day |
+| Storage | About 100 writes of 3 kB per day. When the valve does not move, one write every 30 minutes. |
 
 A sensor that reports many times per second is limited to one calculation per 10 seconds after a short burst, plus the regular one every 30 seconds. All calculations are short and nothing waits for a reply, so Home Assistant is not blocked. If the database grows too much, [exclude](https://www.home-assistant.io/integrations/recorder/) the sensors you do not need.
 
@@ -91,7 +92,7 @@ A sensor that reports many times per second is limited to one calculation per 10
 - `tests/test_robustness.py` provokes the events above. It also runs 1,600 random events, such as failures, commands and restarts, and checks that the safety rules hold and that no error is logged.
 - 25 reloads in a row leave no timers or listeners behind.
 - Bandit (security analysis) and hassfest (the validator of Home Assistant) report no problems.
-- All tests pass on both Home Assistant versions.
+- All tests pass on both Home Assistant versions, except the icon test, which is skipped on 2026.1.2.
 
 ## Looking ahead
 

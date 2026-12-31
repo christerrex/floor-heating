@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Heat rising from a floor heating pipe</title>
+  <defs>
+    <linearGradient id="warm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffa62b"/>
+      <stop offset="1" stop-color="#e0402a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#warm)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M156 226c-34-30 34-64 0-94s0-46 0-46"/>
+    <path d="M256 226c-34-30 34-64 0-94s0-46 0-46"/>
+    <path d="M356 226c-34-30 34-64 0-94s0-46 0-46"/>
+    <path d="M84 292H396a33 33 0 0 1 0 66H116a33 33 0 0 0 0 66H428"/>
+  </g>
+</svg>

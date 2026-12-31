@@ -5,14 +5,14 @@ Everything needed to continue working on this project in a new session.
 ## Rules
 
 - **Always update all documentation in the same change as the code.** See the checklist below. This is a standing instruction from the user.
-- Talk to the user (Christer) in **Swedish**. Code, comments, user interface and all documentation are in **English**.
+- Talk to the user (Christer) in **Swedish**. Code, comments and all documentation are in **English**. The user interface is in English, Swedish and Finnish.
 - Run `scripts/check.sh` after every change. Report failures honestly, and do not loosen a test to make it pass without understanding why it failed.
 - Do not commit, push or publish unless the user asks.
 - Keep `requirements` in `manifest.json` empty.
 
 ## What this is
 
-A Home Assistant custom integration, `smart_floor_heating` ("Smart Floor Heating Thermostat"), for hydronic floor heating with on/off valve actuators. Version **0.5.0**, MIT license, Christer Rex.
+A Home Assistant custom integration, `smart_floor_heating` ("Smart Floor Heating Thermostat"), for hydronic floor heating with on/off valve actuators. Version **0.6.0**, MIT license, Christer Rex.
 
 What the user has asked for, in order of priority:
 
@@ -33,22 +33,25 @@ What the user has asked for, in order of priority:
 | `.../controller.py` | One zone: rules, timers, faults, storage, repair issue, actuator commands. |
 | `.../climate.py`, `sensor.py`, `switch.py`, `button.py`, `entity.py` | Thin entities on top of the controller. |
 | `.../config_flow.py`, `const.py`, `compat.py` | Settings, defaults and limits, `probatio`/`voluptuous`. |
-| `.../translations/en.json`, `services.yaml`, `icons.json` | User interface texts, actions, icons. |
-| `tests/` | `test_predictor` (model in 4 simulated rooms), `test_thermostat`, `test_config_flow`, `test_robustness` (faults, load, random events), `test_simulation` (whole integration). `rooms.py` is the room simulator. |
+| `.../translations/en.json`, `sv.json`, `fi.json` | User interface texts. English is the source. |
+| `.../services.yaml`, `icons.json` | Actions, icons. |
+| `tests/` | `test_predictor` (model in 4 simulated rooms), `test_thermostat`, `test_config_flow`, `test_robustness` (faults, load, random events), `test_translations` (all languages complete), `test_icon`, `test_simulation` (whole integration). `rooms.py` is the room simulator. |
 | `docs/DESIGN.md` | Model, formulas, control rules, simulation results. |
+| `.../brand/` | The icon as PNG, rendered from `docs/images/icon.svg` by `scripts/render_icon.py`. |
 | `docs/generate_charts.py` | Draws `docs/images/*.svg` from simulations. |
+| `CHANGELOG.md` | Changes in every version. |
 | `SECURITY.md` | Safety, security, modules, load, future risks, release checklist. |
 
 ## Documentation checklist
 
 | Change | Update |
 | --- | --- |
-| Setting | `const.py` default, `config_flow.py`, `translations/en.json` (both `config` and `options`), settings table in `README.md` |
-| Entity, attribute or action | `translations/en.json`, `icons.json`, `services.yaml`, tables in `README.md`, entity count in `test_thermostat.py` |
+| Setting | `const.py` default, `config_flow.py`, `translations/*.json` in every language (both `config` and `options`), settings table in `README.md` |
+| Entity, attribute or action | `translations/*.json` in every language, `icons.json`, `services.yaml`, tables in `README.md`, entity count in `test_thermostat.py` |
 | Control or learning | `docs/DESIGN.md`, "How the control works" in `README.md`, the charts and the numbers beside them, the results table in `DESIGN.md` |
 | Fault handling, modules or load | `SECURITY.md` |
 | Supported Home Assistant version | `hacs.json`, `README.md`, `SECURITY.md`, `requirements_test.txt`, `scripts/check.sh` |
-| Every change that is delivered | Version in `manifest.json`, here and in `SECURITY.md`; "Status" below. When the user asks for a commit of a new version, tag it `vX.Y.Z`. |
+| Every change that is delivered | `CHANGELOG.md`: what changed since the last version, and what the user must do when updating. Version in `manifest.json`, here and in `SECURITY.md`; "Status" below. When the user asks for a commit of a new version, tag it `vX.Y.Z`. |
 
 ## Commands
 
@@ -69,8 +72,11 @@ The first run of `check.sh` downloads about 1.3 GB to `~/.cache/golv-termostat`.
 - Ten floor time constants are fitted in parallel; the best one is used.
 - Short valve phases give a more even temperature, therefore the default minimum cycle is 3 minutes.
 - Frequent comfort cycles heat the room by themselves. They are limited by the excess temperature. This is a trade-off, not a bug.
+- Learning pauses when the room is more than 0.5 °C above the target and 3 hours afterwards, because of stoves and sunshine. A *lowered* target must not cause a pause: the first attempt did, and made later warm-ups worse.
+- The outdoor temperature was tested and rejected: it improved the result by at most 0.01 °C. See `docs/DESIGN.md`.
 - Readings outside -40 to 60 °C are faults (a DS18B20 reports -127 or 85).
-- When the clock is set back, all stored times are moved along (`_follow_clock`). **Add every new stored time there.**
+- When the clock is set back, all stored times are moved along (`_follow_clock`). **Add every new stored time there**, or in the clock handling of `PredictiveControl.advance`.
+- `_save` runs when something changes, every 30 minutes and when Home Assistant stops. Unloading saves too, but Home Assistant does *not* unload integrations when it stops.
 - New stored values must be optional when read in `_restore`, so that older data still loads.
 - New settings must have a value in `DEFAULTS`, so that existing entries work.
 - Existing thermostats keep their stored settings when a default changes. Tell the user.
@@ -84,14 +90,19 @@ The first run of `check.sh` downloads about 1.3 GB to `~/.cache/golv-termostat`.
 - mypy reports two `arg-type` errors in `climate.py` for `vol.Optional`. They are harmless.
 - The Docker image of hassfest does not exist for ARM; `check.sh` runs it from the source.
 
+## Translations
+
+- Use the words of Home Assistant itself (its `climate` and `valve` translations). Swedish: *sensor*, *ställdon*, *måltemperatur*. Finnish: *anturi*, *toimilaite*, *tavoitelämpötila*.
+- The Swedish and Finnish texts were written by Claude. The Finnish ones have not been checked by a native speaker.
+
 ## Status
 
-Done: everything above. 99 tests pass on Home Assistant 2026.1.2 and 2026.10.4.
+Done: everything above. 120 tests pass on Home Assistant 2026.10.4 and 118 on 2026.1.2, which does not support included icons.
 
 Not done:
 
 - It has **not been tested on real hardware**, only in simulations.
-- Nothing has been pushed or published. The branch is `main`, and `origin` is the user's own git server (repository `floor-heating`), not GitHub. The links in `manifest.json` and `README.md` go to `github.com/christerrex/floor-heating`, the name that the user has chosen.
+- Version 0.5.0 is pushed. Version 0.6.0 is committed and tagged locally; check with `git status` whether it has been pushed. The branch is `main`. `github` is the repository on GitHub and `origin` the user's own git server; keep both up to date when the user asks for a push. The links in `manifest.json` and `README.md` go to `github.com/christerrex/floor-heating`, the name that the user has chosen.
 
 Suggested to the user, but not requested:
 

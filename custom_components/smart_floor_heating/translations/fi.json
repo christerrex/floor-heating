@@ -1,0 +1,272 @@
+{
+  "title": "Älykäs lattialämmitystermostaatti",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Anturi ja venttiilit",
+        "description": "Valitse, mitä termostaatti mittaa ja ohjaa.",
+        "data": {
+          "name": "Nimi",
+          "temperature_sensor": "Huonelämpötilan anturi",
+          "valves": "Venttiilien toimilaitteet",
+          "invert": "Normaalisti auki olevat toimilaitteet"
+        },
+        "data_description": {
+          "valves": "Kaikki vyöhykkeen toimilaitteet. Ne avataan ja suljetaan yhdessä.",
+          "invert": "Ota käyttöön, jos venttiili sulkeutuu, kun toimilaite kytketään päälle."
+        }
+      },
+      "control": {
+        "title": "Lämpötilan säätö",
+        "description": "Kaikki lämpötilat ovat celsiusasteina (°C).",
+        "data": {
+          "initial_target": "Tavoitelämpötila alussa",
+          "min_temp": "Alin valittava lämpötila",
+          "max_temp": "Ylin valittava lämpötila",
+          "opening_seconds": "Täyteen avautumiseen kuluva aika",
+          "closing_seconds": "Täyteen sulkeutumiseen kuluva aika",
+          "min_cycle_minutes": "Jakson vähimmäisaika",
+          "initial_hysteresis": "Hystereesi alussa",
+          "failsafe_mode": "Vikatila",
+          "sensor_timeout_hours": "Hiljaisen anturin aikaraja",
+          "heating_warning_hours": "Varoitus riittämättömästä lämmöstä"
+        },
+        "data_description": {
+          "initial_target": "Käytetään, kunnes termostaattiin asetetaan tavoitelämpötila.",
+          "opening_seconds": "Aika toimilaitteen kytkemisestä siihen, että venttiili on kokonaan auki.",
+          "closing_seconds": "Aika toimilaitteen kytkemisestä siihen, että venttiili on kokonaan kiinni.",
+          "min_cycle_minutes": "Venttiili pysyy kokonaan auki tai kiinni vähintään tämän ajan, ennen kuin lämmöntarve muuttaa sitä uudelleen. Lyhyt aika pitää lämpötilan tasaisimpana.",
+          "initial_hysteresis": "Sallittu poikkeama tavoitteen kummallakin puolella ensimmäisten tuntien aikana ja silloin, kun ennakoiva säätö on pois päältä.",
+          "failsafe_mode": "Venttiilin asento, kun huonelämpötila on ollut 10 minuuttia poissa saatavilta. Avoin venttiili lämmittää rajatta, kunnes anturi toimii taas.",
+          "sensor_timeout_hours": "Anturi katsotaan poissa olevaksi, kun se ei ole ilmoittanut mitään näin pitkään aikaan venttiilin ollessa auki. Pidennä aikaa, jos anturi ilmoittaa vain muutokset. 0 poistaa toiminnon käytöstä.",
+          "heating_warning_hours": "Näyttää korjausilmoituksen, kun huone tarvitsee lämpöä mutta ei ole lämmennyt 0,5 °C tässä ajassa. 0 poistaa toiminnon käytöstä."
+        }
+      },
+      "comfort": {
+        "title": "Lattian mukavuus ja käsiohjaus",
+        "description": "Mukavuusjaksot avaavat venttiilin säännöllisin väliajoin, jotta lattia ei tunnu kylmältä, kun huone on riittävän lämmin. Ne voi poistaa käytöstä kytkimellä.",
+        "data": {
+          "comfort_interval_minutes": "Pisin aika suljettuna",
+          "comfort_open_minutes": "Aika kokonaan auki",
+          "comfort_max_excess": "Suurin ylilämpö",
+          "manual_minutes": "Käsiohjauspainikkeiden kesto"
+        },
+        "data_description": {
+          "comfort_interval_minutes": "Kun venttiili on ollut kiinni näin kauan, mukavuusjakso avaa sen.",
+          "comfort_open_minutes": "Kuinka kauan mukavuusjakso pitää venttiilin kokonaan auki. Avautumisaika lisätään tähän.",
+          "comfort_max_excess": "Mukavuusjaksot ohitetaan, kun huone on tätä enemmän tavoitetta lämpimämpi.",
+          "manual_minutes": "Kuinka kauan painikkeet Avaa venttiili ja Sulje venttiili pitävät venttiiliä asennossaan. Venttiilin liikeaika lisätään tähän."
+        }
+      }
+    },
+    "error": {
+      "no_valves": "Valitse vähintään yksi toimilaite.",
+      "valve_in_use": "Toinen lattialämmitystermostaatti ohjaa jo yhtä näistä toimilaitteista.",
+      "temperature_limits": "Alimman lämpötilan on oltava ylintä matalampi, ja alun tavoitelämpötilan on oltava niiden välissä.",
+      "own_entity": "Tämän integraation entiteettejä ei voi käyttää anturina tai toimilaitteena."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Anturi ja venttiilit",
+        "description": "Valitse, mitä termostaatti mittaa ja ohjaa.",
+        "data": {
+          "temperature_sensor": "Huonelämpötilan anturi",
+          "valves": "Venttiilien toimilaitteet",
+          "invert": "Normaalisti auki olevat toimilaitteet"
+        },
+        "data_description": {
+          "valves": "Kaikki vyöhykkeen toimilaitteet. Ne avataan ja suljetaan yhdessä.",
+          "invert": "Ota käyttöön, jos venttiili sulkeutuu, kun toimilaite kytketään päälle."
+        }
+      },
+      "control": {
+        "title": "Lämpötilan säätö",
+        "description": "Kaikki lämpötilat ovat celsiusasteina (°C).",
+        "data": {
+          "initial_target": "Tavoitelämpötila alussa",
+          "min_temp": "Alin valittava lämpötila",
+          "max_temp": "Ylin valittava lämpötila",
+          "opening_seconds": "Täyteen avautumiseen kuluva aika",
+          "closing_seconds": "Täyteen sulkeutumiseen kuluva aika",
+          "min_cycle_minutes": "Jakson vähimmäisaika",
+          "initial_hysteresis": "Hystereesi alussa",
+          "failsafe_mode": "Vikatila",
+          "sensor_timeout_hours": "Hiljaisen anturin aikaraja",
+          "heating_warning_hours": "Varoitus riittämättömästä lämmöstä"
+        },
+        "data_description": {
+          "initial_target": "Käytetään, kunnes termostaattiin asetetaan tavoitelämpötila.",
+          "opening_seconds": "Aika toimilaitteen kytkemisestä siihen, että venttiili on kokonaan auki.",
+          "closing_seconds": "Aika toimilaitteen kytkemisestä siihen, että venttiili on kokonaan kiinni.",
+          "min_cycle_minutes": "Venttiili pysyy kokonaan auki tai kiinni vähintään tämän ajan, ennen kuin lämmöntarve muuttaa sitä uudelleen. Lyhyt aika pitää lämpötilan tasaisimpana.",
+          "initial_hysteresis": "Sallittu poikkeama tavoitteen kummallakin puolella ensimmäisten tuntien aikana ja silloin, kun ennakoiva säätö on pois päältä.",
+          "failsafe_mode": "Venttiilin asento, kun huonelämpötila on ollut 10 minuuttia poissa saatavilta. Avoin venttiili lämmittää rajatta, kunnes anturi toimii taas.",
+          "sensor_timeout_hours": "Anturi katsotaan poissa olevaksi, kun se ei ole ilmoittanut mitään näin pitkään aikaan venttiilin ollessa auki. Pidennä aikaa, jos anturi ilmoittaa vain muutokset. 0 poistaa toiminnon käytöstä.",
+          "heating_warning_hours": "Näyttää korjausilmoituksen, kun huone tarvitsee lämpöä mutta ei ole lämmennyt 0,5 °C tässä ajassa. 0 poistaa toiminnon käytöstä."
+        }
+      },
+      "comfort": {
+        "title": "Lattian mukavuus ja käsiohjaus",
+        "description": "Mukavuusjaksot avaavat venttiilin säännöllisin väliajoin, jotta lattia ei tunnu kylmältä, kun huone on riittävän lämmin. Ne voi poistaa käytöstä kytkimellä.",
+        "data": {
+          "comfort_interval_minutes": "Pisin aika suljettuna",
+          "comfort_open_minutes": "Aika kokonaan auki",
+          "comfort_max_excess": "Suurin ylilämpö",
+          "manual_minutes": "Käsiohjauspainikkeiden kesto"
+        },
+        "data_description": {
+          "comfort_interval_minutes": "Kun venttiili on ollut kiinni näin kauan, mukavuusjakso avaa sen.",
+          "comfort_open_minutes": "Kuinka kauan mukavuusjakso pitää venttiilin kokonaan auki. Avautumisaika lisätään tähän.",
+          "comfort_max_excess": "Mukavuusjaksot ohitetaan, kun huone on tätä enemmän tavoitetta lämpimämpi.",
+          "manual_minutes": "Kuinka kauan painikkeet Avaa venttiili ja Sulje venttiili pitävät venttiiliä asennossaan. Venttiilin liikeaika lisätään tähän."
+        }
+      }
+    },
+    "error": {
+      "no_valves": "Valitse vähintään yksi toimilaite.",
+      "valve_in_use": "Toinen lattialämmitystermostaatti ohjaa jo yhtä näistä toimilaitteista.",
+      "temperature_limits": "Alimman lämpötilan on oltava ylintä matalampi, ja alun tavoitelämpötilan on oltava niiden välissä.",
+      "own_entity": "Tämän integraation entiteettejä ei voi käyttää anturina tai toimilaitteena."
+    }
+  },
+  "entity": {
+    "button": {
+      "open_valve": {
+        "name": "Avaa venttiili"
+      },
+      "close_valve": {
+        "name": "Sulje venttiili"
+      },
+      "resume_automatic": {
+        "name": "Palaa automaattiohjaukseen"
+      },
+      "reset_learning": {
+        "name": "Nollaa oppiminen"
+      }
+    },
+    "climate": {
+      "thermostat": {
+        "state_attributes": {
+          "control_reason": {
+            "name": "Venttiilin asennon syy",
+            "state": {
+              "off": "Pois",
+              "manual_open": "Avattu käsin",
+              "manual_close": "Suljettu käsin",
+              "waiting_for_sensor": "Odottaa anturia",
+              "sensor_fault": "Anturivika",
+              "heat_demand": "Lämmöntarve",
+              "comfort_cycle": "Lattian mukavuusjakso",
+              "satisfied": "Ei lämmöntarvetta"
+            }
+          },
+          "manual_until": {
+            "name": "Käsiohjaus päättyy"
+          },
+          "comfort_cycle_until": {
+            "name": "Mukavuusjakso päättyy"
+          },
+          "control_method": {
+            "name": "Säätötapa",
+            "state": {
+              "hysteresis": "Hystereesi",
+              "predictive": "Ennakoiva"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "valve_state": {
+        "name": "Venttiilin tila",
+        "state": {
+          "opening": "Avautuu",
+          "open": "Auki",
+          "closing": "Sulkeutuu",
+          "closed": "Suljettu"
+        }
+      },
+      "valve_position": {
+        "name": "Venttiilin asento"
+      },
+      "learning_progress": {
+        "name": "Oppimisen edistyminen"
+      },
+      "heating_rate": {
+        "name": "Lämpenemisnopeus"
+      },
+      "cooling_rate": {
+        "name": "Jäähtymisnopeus"
+      },
+      "requested_opening": {
+        "name": "Pyydetty avautuma"
+      },
+      "predicted_temperature": {
+        "name": "Ennustettu lämpötila"
+      },
+      "floor_heat": {
+        "name": "Lattiaan varastoitunut lämpö"
+      },
+      "balance": {
+        "name": "Tasapainoavautuma"
+      },
+      "floor_time_constant": {
+        "name": "Lattian aikavakio"
+      }
+    },
+    "switch": {
+      "comfort_cycle": {
+        "name": "Lattian mukavuusjakso"
+      },
+      "adaptive_hysteresis": {
+        "name": "Ennakoiva säätö"
+      }
+    }
+  },
+  "services": {
+    "open_valve": {
+      "name": "Avaa venttiili",
+      "description": "Pitää lattialämmityksen venttiilin kokonaan auki lämpötilasta riippumatta.",
+      "fields": {
+        "duration": {
+          "name": "Kesto",
+          "description": "Aika ääriasennossa; venttiilin liikeaika lisätään tähän. Jätä tyhjäksi, jos asento pidetään, kunnes automaattiohjaukseen palataan."
+        }
+      }
+    },
+    "close_valve": {
+      "name": "Sulje venttiili",
+      "description": "Pitää lattialämmityksen venttiilin kokonaan kiinni lämpötilasta riippumatta.",
+      "fields": {
+        "duration": {
+          "name": "Kesto",
+          "description": "Aika ääriasennossa; venttiilin liikeaika lisätään tähän. Jätä tyhjäksi, jos asento pidetään, kunnes automaattiohjaukseen palataan."
+        }
+      }
+    },
+    "resume_automatic": {
+      "name": "Palaa automaattiohjaukseen",
+      "description": "Päättää käsin tehdyn avaamisen tai sulkemisen."
+    },
+    "reset_learning": {
+      "name": "Nollaa oppiminen",
+      "description": "Unohtaa kaiken huoneesta opitun ja käyttää alun hystereesiä, kunnes huone on opittu uudelleen."
+    }
+  },
+  "selector": {
+    "failsafe_mode": {
+      "options": {
+        "closed": "Venttiili kiinni",
+        "open": "Venttiili auki"
+      }
+    }
+  },
+  "issues": {
+    "insufficient_heat": {
+      "title": "{name} ei lämpene",
+      "description": "Vyöhykkeen {name} lattialämmitys on lämmittänyt {hours} tuntia ilman, että huone on lämmennyt 0,5 °C. Kun tämä havaittiin, huoneen lämpötila oli {temperature} °C ja tavoite {target} °C.\n\nTarkista, että toimilaitteet todella avaavat venttiilit, että vesi virtaa lattiassa ja että menoveden lämpötila on riittävän korkea. Huone voi myös menettää enemmän lämpöä kuin lattia pystyy antamaan.\n\nIlmoitus poistuu, kun huone lämpenee tai ei enää tarvitse lämpöä."
+    }
+  }
+}

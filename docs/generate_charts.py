@@ -50,7 +50,7 @@ def simulate(*, predictive):
         room.step(STEP, position, daily(now))
         measured = round(room.air, 1)
         target = 22.0 if now >= RAISE else 21.0
-        control.advance(now, position, measured)
+        control.advance(now, position, measured, target=target)
         wanted = control.wants_heat(target, measured, is_open)
         if wanted != is_open and now - changed >= MIN_PHASE:
             is_open, changed = wanted, now

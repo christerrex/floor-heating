@@ -50,6 +50,8 @@ DEFAULTS = {
 
 # How often control is re-evaluated and actuators are re-synchronised.
 TICK = timedelta(seconds=30)
+# The learned model is saved at least this often, also when the valve does not move.
+SAVE_INTERVAL = timedelta(minutes=30)
 # How long a missing temperature sensor is tolerated before the failsafe mode applies.
 SENSOR_GRACE = timedelta(minutes=10)
 

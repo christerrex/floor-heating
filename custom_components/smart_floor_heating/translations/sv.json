@@ -1,0 +1,272 @@
+{
+  "title": "Smart golvvärmetermostat",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sensor och ventiler",
+        "description": "Välj vad termostaten ska mäta och styra.",
+        "data": {
+          "name": "Namn",
+          "temperature_sensor": "Rumstemperatursensor",
+          "valves": "Ventilställdon",
+          "invert": "Normalt öppna ställdon"
+        },
+        "data_description": {
+          "valves": "Alla ställdon i zonen. De öppnas och stängs tillsammans.",
+          "invert": "Aktivera om ventilen stängs när ställdonet slås på."
+        }
+      },
+      "control": {
+        "title": "Temperaturstyrning",
+        "description": "Alla temperaturer anges i °C.",
+        "data": {
+          "initial_target": "Måltemperatur vid start",
+          "min_temp": "Lägsta valbara temperatur",
+          "max_temp": "Högsta valbara temperatur",
+          "opening_seconds": "Tid för full öppning",
+          "closing_seconds": "Tid för full stängning",
+          "min_cycle_minutes": "Minsta cykeltid",
+          "initial_hysteresis": "Hysteres vid start",
+          "failsafe_mode": "Failsafe-läge",
+          "sensor_timeout_hours": "Tidsgräns för tyst sensor",
+          "heating_warning_hours": "Varning för otillräcklig värme"
+        },
+        "data_description": {
+          "initial_target": "Används tills ett mål ställs in på termostaten.",
+          "opening_seconds": "Tid från att ställdonet slås om tills ventilen är helt öppen.",
+          "closing_seconds": "Tid från att ställdonet slås om tills ventilen är helt stängd.",
+          "min_cycle_minutes": "Ventilen är helt öppen eller helt stängd minst så här länge innan värmebehovet ändrar den igen. En kort tid ger jämnast temperatur.",
+          "initial_hysteresis": "Tillåten avvikelse på vardera sidan om målet under de första timmarna, och när prediktiv styrning är avstängd.",
+          "failsafe_mode": "Ventilens läge när rumstemperaturen har varit otillgänglig i 10 minuter. Öppen ventil värmer utan gräns tills sensorn är tillbaka.",
+          "sensor_timeout_hours": "Sensorn räknas som otillgänglig när den inte har rapporterat något på så här lång tid med öppen ventil. Öka tiden om sensorn bara rapporterar ändringar. 0 stänger av funktionen.",
+          "heating_warning_hours": "Visar en varning under Reparationer när rummet behöver värme men inte har blivit 0,5 °C varmare på den här tiden. 0 stänger av funktionen."
+        }
+      },
+      "comfort": {
+        "title": "Golvkomfort och manuell styrning",
+        "description": "Komfortcykler öppnar ventilen med jämna mellanrum så att golvet inte känns kallt när rummet är tillräckligt varmt. De kan stängas av med en brytare.",
+        "data": {
+          "comfort_interval_minutes": "Längsta tid stängd",
+          "comfort_open_minutes": "Tid helt öppen",
+          "comfort_max_excess": "Högsta övertemperatur",
+          "manual_minutes": "Varaktighet för de manuella knapparna"
+        },
+        "data_description": {
+          "comfort_interval_minutes": "När ventilen har varit stängd så här länge öppnas den av en komfortcykel.",
+          "comfort_open_minutes": "Hur länge en komfortcykel håller ventilen helt öppen. Öppningstiden tillkommer.",
+          "comfort_max_excess": "Komfortcykler hoppas över när rummet är mer än så här mycket över målet.",
+          "manual_minutes": "Hur länge knapparna Öppna ventil och Stäng ventil håller ventilen. Gångtiden tillkommer."
+        }
+      }
+    },
+    "error": {
+      "no_valves": "Välj minst ett ställdon.",
+      "valve_in_use": "En annan golvvärmetermostat styr redan ett av ställdonen.",
+      "temperature_limits": "Den lägsta temperaturen måste vara lägre än den högsta, och måltemperaturen vid start måste ligga mellan dem.",
+      "own_entity": "Den här integrationens entiteter kan inte användas som sensor eller ställdon."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sensor och ventiler",
+        "description": "Välj vad termostaten ska mäta och styra.",
+        "data": {
+          "temperature_sensor": "Rumstemperatursensor",
+          "valves": "Ventilställdon",
+          "invert": "Normalt öppna ställdon"
+        },
+        "data_description": {
+          "valves": "Alla ställdon i zonen. De öppnas och stängs tillsammans.",
+          "invert": "Aktivera om ventilen stängs när ställdonet slås på."
+        }
+      },
+      "control": {
+        "title": "Temperaturstyrning",
+        "description": "Alla temperaturer anges i °C.",
+        "data": {
+          "initial_target": "Måltemperatur vid start",
+          "min_temp": "Lägsta valbara temperatur",
+          "max_temp": "Högsta valbara temperatur",
+          "opening_seconds": "Tid för full öppning",
+          "closing_seconds": "Tid för full stängning",
+          "min_cycle_minutes": "Minsta cykeltid",
+          "initial_hysteresis": "Hysteres vid start",
+          "failsafe_mode": "Failsafe-läge",
+          "sensor_timeout_hours": "Tidsgräns för tyst sensor",
+          "heating_warning_hours": "Varning för otillräcklig värme"
+        },
+        "data_description": {
+          "initial_target": "Används tills ett mål ställs in på termostaten.",
+          "opening_seconds": "Tid från att ställdonet slås om tills ventilen är helt öppen.",
+          "closing_seconds": "Tid från att ställdonet slås om tills ventilen är helt stängd.",
+          "min_cycle_minutes": "Ventilen är helt öppen eller helt stängd minst så här länge innan värmebehovet ändrar den igen. En kort tid ger jämnast temperatur.",
+          "initial_hysteresis": "Tillåten avvikelse på vardera sidan om målet under de första timmarna, och när prediktiv styrning är avstängd.",
+          "failsafe_mode": "Ventilens läge när rumstemperaturen har varit otillgänglig i 10 minuter. Öppen ventil värmer utan gräns tills sensorn är tillbaka.",
+          "sensor_timeout_hours": "Sensorn räknas som otillgänglig när den inte har rapporterat något på så här lång tid med öppen ventil. Öka tiden om sensorn bara rapporterar ändringar. 0 stänger av funktionen.",
+          "heating_warning_hours": "Visar en varning under Reparationer när rummet behöver värme men inte har blivit 0,5 °C varmare på den här tiden. 0 stänger av funktionen."
+        }
+      },
+      "comfort": {
+        "title": "Golvkomfort och manuell styrning",
+        "description": "Komfortcykler öppnar ventilen med jämna mellanrum så att golvet inte känns kallt när rummet är tillräckligt varmt. De kan stängas av med en brytare.",
+        "data": {
+          "comfort_interval_minutes": "Längsta tid stängd",
+          "comfort_open_minutes": "Tid helt öppen",
+          "comfort_max_excess": "Högsta övertemperatur",
+          "manual_minutes": "Varaktighet för de manuella knapparna"
+        },
+        "data_description": {
+          "comfort_interval_minutes": "När ventilen har varit stängd så här länge öppnas den av en komfortcykel.",
+          "comfort_open_minutes": "Hur länge en komfortcykel håller ventilen helt öppen. Öppningstiden tillkommer.",
+          "comfort_max_excess": "Komfortcykler hoppas över när rummet är mer än så här mycket över målet.",
+          "manual_minutes": "Hur länge knapparna Öppna ventil och Stäng ventil håller ventilen. Gångtiden tillkommer."
+        }
+      }
+    },
+    "error": {
+      "no_valves": "Välj minst ett ställdon.",
+      "valve_in_use": "En annan golvvärmetermostat styr redan ett av ställdonen.",
+      "temperature_limits": "Den lägsta temperaturen måste vara lägre än den högsta, och måltemperaturen vid start måste ligga mellan dem.",
+      "own_entity": "Den här integrationens entiteter kan inte användas som sensor eller ställdon."
+    }
+  },
+  "entity": {
+    "button": {
+      "open_valve": {
+        "name": "Öppna ventil"
+      },
+      "close_valve": {
+        "name": "Stäng ventil"
+      },
+      "resume_automatic": {
+        "name": "Återgå till automatisk styrning"
+      },
+      "reset_learning": {
+        "name": "Återställ inlärning"
+      }
+    },
+    "climate": {
+      "thermostat": {
+        "state_attributes": {
+          "control_reason": {
+            "name": "Orsak till ventilläge",
+            "state": {
+              "off": "Av",
+              "manual_open": "Öppnad manuellt",
+              "manual_close": "Stängd manuellt",
+              "waiting_for_sensor": "Väntar på sensor",
+              "sensor_fault": "Sensorfel",
+              "heat_demand": "Värmebehov",
+              "comfort_cycle": "Komfortcykel för golvet",
+              "satisfied": "Inget värmebehov"
+            }
+          },
+          "manual_until": {
+            "name": "Manuell styrning till"
+          },
+          "comfort_cycle_until": {
+            "name": "Komfortcykel till"
+          },
+          "control_method": {
+            "name": "Styrmetod",
+            "state": {
+              "hysteresis": "Hysteres",
+              "predictive": "Prediktiv"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "valve_state": {
+        "name": "Ventilstatus",
+        "state": {
+          "opening": "Öppnar",
+          "open": "Öppen",
+          "closing": "Stänger",
+          "closed": "Stängd"
+        }
+      },
+      "valve_position": {
+        "name": "Ventilläge"
+      },
+      "learning_progress": {
+        "name": "Inlärningsförlopp"
+      },
+      "heating_rate": {
+        "name": "Uppvärmningshastighet"
+      },
+      "cooling_rate": {
+        "name": "Avsvalningshastighet"
+      },
+      "requested_opening": {
+        "name": "Begärd öppning"
+      },
+      "predicted_temperature": {
+        "name": "Förväntad temperatur"
+      },
+      "floor_heat": {
+        "name": "Lagrad värme i golvet"
+      },
+      "balance": {
+        "name": "Balansöppning"
+      },
+      "floor_time_constant": {
+        "name": "Golvets tidskonstant"
+      }
+    },
+    "switch": {
+      "comfort_cycle": {
+        "name": "Komfortcykel för golvet"
+      },
+      "adaptive_hysteresis": {
+        "name": "Prediktiv styrning"
+      }
+    }
+  },
+  "services": {
+    "open_valve": {
+      "name": "Öppna ventil",
+      "description": "Håller golvvärmeventilen helt öppen, oavsett temperatur.",
+      "fields": {
+        "duration": {
+          "name": "Varaktighet",
+          "description": "Tid i ändläget; gångtiden tillkommer. Lämna tomt för att hålla ventilen tills automatisk styrning återupptas."
+        }
+      }
+    },
+    "close_valve": {
+      "name": "Stäng ventil",
+      "description": "Håller golvvärmeventilen helt stängd, oavsett temperatur.",
+      "fields": {
+        "duration": {
+          "name": "Varaktighet",
+          "description": "Tid i ändläget; gångtiden tillkommer. Lämna tomt för att hålla ventilen tills automatisk styrning återupptas."
+        }
+      }
+    },
+    "resume_automatic": {
+      "name": "Återgå till automatisk styrning",
+      "description": "Avslutar en manuell öppning eller stängning."
+    },
+    "reset_learning": {
+      "name": "Återställ inlärning",
+      "description": "Glömmer allt som termostaten har lärt sig om rummet och använder hysteresen från start tills rummet är inlärt igen."
+    }
+  },
+  "selector": {
+    "failsafe_mode": {
+      "options": {
+        "closed": "Ventilen stängd",
+        "open": "Ventilen öppen"
+      }
+    }
+  },
+  "issues": {
+    "insufficient_heat": {
+      "title": "{name} blir inte varmt",
+      "description": "Golvvärmen i {name} har värmt i {hours} timmar utan att rummet har blivit 0,5 °C varmare. När detta upptäcktes var rummet {temperature} °C och målet {target} °C.\n\nKontrollera att ställdonen verkligen öppnar ventilerna, att vatten flödar genom golvet och att framledningstemperaturen är tillräckligt hög. Rummet kan också förlora mer värme än golvet kan ge.\n\nMeddelandet försvinner när rummet blir varmare eller inte längre behöver värme."
+    }
+  }
+}
