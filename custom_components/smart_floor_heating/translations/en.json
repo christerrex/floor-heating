@@ -1,0 +1,272 @@
+{
+  "title": "Smart Floor Heating Thermostat",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sensor and valves",
+        "description": "Choose what the thermostat measures and controls.",
+        "data": {
+          "name": "Name",
+          "temperature_sensor": "Room temperature sensor",
+          "valves": "Valve actuators",
+          "invert": "Normally open actuators"
+        },
+        "data_description": {
+          "valves": "All actuators in the zone. They are opened and closed together.",
+          "invert": "Turn this on if the valve closes when the actuator is switched on."
+        }
+      },
+      "control": {
+        "title": "Temperature control",
+        "description": "All temperatures are in °C.",
+        "data": {
+          "initial_target": "Initial target temperature",
+          "min_temp": "Lowest selectable temperature",
+          "max_temp": "Highest selectable temperature",
+          "opening_seconds": "Time to open fully",
+          "closing_seconds": "Time to close fully",
+          "min_cycle_minutes": "Minimum cycle time",
+          "initial_hysteresis": "Initial hysteresis",
+          "failsafe_mode": "Failsafe mode",
+          "sensor_timeout_hours": "Frozen sensor timeout",
+          "heating_warning_hours": "Insufficient heat warning"
+        },
+        "data_description": {
+          "initial_target": "Used until a target is set on the thermostat.",
+          "opening_seconds": "Time from switching the actuator until the valve is fully open.",
+          "closing_seconds": "Time from switching the actuator until the valve is fully closed.",
+          "min_cycle_minutes": "The valve stays fully open or fully closed at least this long before heat demand moves it again. A short time gives the most even temperature.",
+          "initial_hysteresis": "Accepted deviation on each side of the target during the first hours, and whenever predictive control is turned off.",
+          "failsafe_mode": "Valve position when the room temperature has been unavailable for 10 minutes. Open heats without a limit until the sensor is back.",
+          "sensor_timeout_hours": "The sensor counts as unavailable when it has not reported anything for this long while the valve has been open. Increase it if the sensor only reports changes. 0 turns it off.",
+          "heating_warning_hours": "Shows a repair issue when the room needs heat but has not become 0.5 °C warmer in this time. 0 turns it off."
+        }
+      },
+      "comfort": {
+        "title": "Floor comfort and manual control",
+        "description": "Comfort cycles open the valve at intervals so that the floor does not feel cold when the room is warm enough. They can be turned off with a switch.",
+        "data": {
+          "comfort_interval_minutes": "Longest time closed",
+          "comfort_open_minutes": "Time fully open",
+          "comfort_max_excess": "Largest excess temperature",
+          "manual_minutes": "Duration of the manual buttons"
+        },
+        "data_description": {
+          "comfort_interval_minutes": "When the valve has been closed this long, a comfort cycle opens it.",
+          "comfort_open_minutes": "How long a comfort cycle keeps the valve fully open. The opening time is added.",
+          "comfort_max_excess": "Comfort cycles are skipped when the room is more than this above the target.",
+          "manual_minutes": "How long the Open valve and Close valve buttons hold the valve. The travel time is added."
+        }
+      }
+    },
+    "error": {
+      "no_valves": "Select at least one actuator.",
+      "valve_in_use": "Another floor heating thermostat already controls one of these actuators.",
+      "temperature_limits": "The lowest temperature must be below the highest, and the initial target must be between them.",
+      "own_entity": "Entities of this integration cannot be used as sensor or actuator."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sensor and valves",
+        "description": "Choose what the thermostat measures and controls.",
+        "data": {
+          "temperature_sensor": "Room temperature sensor",
+          "valves": "Valve actuators",
+          "invert": "Normally open actuators"
+        },
+        "data_description": {
+          "valves": "All actuators in the zone. They are opened and closed together.",
+          "invert": "Turn this on if the valve closes when the actuator is switched on."
+        }
+      },
+      "control": {
+        "title": "Temperature control",
+        "description": "All temperatures are in °C.",
+        "data": {
+          "initial_target": "Initial target temperature",
+          "min_temp": "Lowest selectable temperature",
+          "max_temp": "Highest selectable temperature",
+          "opening_seconds": "Time to open fully",
+          "closing_seconds": "Time to close fully",
+          "min_cycle_minutes": "Minimum cycle time",
+          "initial_hysteresis": "Initial hysteresis",
+          "failsafe_mode": "Failsafe mode",
+          "sensor_timeout_hours": "Frozen sensor timeout",
+          "heating_warning_hours": "Insufficient heat warning"
+        },
+        "data_description": {
+          "initial_target": "Used until a target is set on the thermostat.",
+          "opening_seconds": "Time from switching the actuator until the valve is fully open.",
+          "closing_seconds": "Time from switching the actuator until the valve is fully closed.",
+          "min_cycle_minutes": "The valve stays fully open or fully closed at least this long before heat demand moves it again. A short time gives the most even temperature.",
+          "initial_hysteresis": "Accepted deviation on each side of the target during the first hours, and whenever predictive control is turned off.",
+          "failsafe_mode": "Valve position when the room temperature has been unavailable for 10 minutes. Open heats without a limit until the sensor is back.",
+          "sensor_timeout_hours": "The sensor counts as unavailable when it has not reported anything for this long while the valve has been open. Increase it if the sensor only reports changes. 0 turns it off.",
+          "heating_warning_hours": "Shows a repair issue when the room needs heat but has not become 0.5 °C warmer in this time. 0 turns it off."
+        }
+      },
+      "comfort": {
+        "title": "Floor comfort and manual control",
+        "description": "Comfort cycles open the valve at intervals so that the floor does not feel cold when the room is warm enough. They can be turned off with a switch.",
+        "data": {
+          "comfort_interval_minutes": "Longest time closed",
+          "comfort_open_minutes": "Time fully open",
+          "comfort_max_excess": "Largest excess temperature",
+          "manual_minutes": "Duration of the manual buttons"
+        },
+        "data_description": {
+          "comfort_interval_minutes": "When the valve has been closed this long, a comfort cycle opens it.",
+          "comfort_open_minutes": "How long a comfort cycle keeps the valve fully open. The opening time is added.",
+          "comfort_max_excess": "Comfort cycles are skipped when the room is more than this above the target.",
+          "manual_minutes": "How long the Open valve and Close valve buttons hold the valve. The travel time is added."
+        }
+      }
+    },
+    "error": {
+      "no_valves": "Select at least one actuator.",
+      "valve_in_use": "Another floor heating thermostat already controls one of these actuators.",
+      "temperature_limits": "The lowest temperature must be below the highest, and the initial target must be between them.",
+      "own_entity": "Entities of this integration cannot be used as sensor or actuator."
+    }
+  },
+  "entity": {
+    "button": {
+      "open_valve": {
+        "name": "Open valve"
+      },
+      "close_valve": {
+        "name": "Close valve"
+      },
+      "resume_automatic": {
+        "name": "Resume automatic control"
+      },
+      "reset_learning": {
+        "name": "Reset learning"
+      }
+    },
+    "climate": {
+      "thermostat": {
+        "state_attributes": {
+          "control_reason": {
+            "name": "Control reason",
+            "state": {
+              "off": "Off",
+              "manual_open": "Opened manually",
+              "manual_close": "Closed manually",
+              "waiting_for_sensor": "Waiting for sensor",
+              "sensor_fault": "Sensor fault",
+              "heat_demand": "Heat demand",
+              "comfort_cycle": "Floor comfort cycle",
+              "satisfied": "Target reached"
+            }
+          },
+          "manual_until": {
+            "name": "Manual control until"
+          },
+          "comfort_cycle_until": {
+            "name": "Comfort cycle until"
+          },
+          "control_method": {
+            "name": "Control method",
+            "state": {
+              "hysteresis": "Hysteresis",
+              "predictive": "Predictive"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "valve_state": {
+        "name": "Valve state",
+        "state": {
+          "opening": "Opening",
+          "open": "Open",
+          "closing": "Closing",
+          "closed": "Closed"
+        }
+      },
+      "valve_position": {
+        "name": "Valve position"
+      },
+      "learning_progress": {
+        "name": "Learning progress"
+      },
+      "heating_rate": {
+        "name": "Heating rate"
+      },
+      "cooling_rate": {
+        "name": "Cooling rate"
+      },
+      "requested_opening": {
+        "name": "Requested opening"
+      },
+      "predicted_temperature": {
+        "name": "Predicted temperature"
+      },
+      "floor_heat": {
+        "name": "Heat stored in floor"
+      },
+      "balance": {
+        "name": "Balance opening"
+      },
+      "floor_time_constant": {
+        "name": "Floor time constant"
+      }
+    },
+    "switch": {
+      "comfort_cycle": {
+        "name": "Floor comfort cycle"
+      },
+      "adaptive_hysteresis": {
+        "name": "Predictive control"
+      }
+    }
+  },
+  "services": {
+    "open_valve": {
+      "name": "Open valve",
+      "description": "Holds the floor heating valve fully open, regardless of the temperature.",
+      "fields": {
+        "duration": {
+          "name": "Duration",
+          "description": "Time in the end position; the travel time is added. Leave empty to hold until automatic control is resumed."
+        }
+      }
+    },
+    "close_valve": {
+      "name": "Close valve",
+      "description": "Holds the floor heating valve fully closed, regardless of the temperature.",
+      "fields": {
+        "duration": {
+          "name": "Duration",
+          "description": "Time in the end position; the travel time is added. Leave empty to hold until automatic control is resumed."
+        }
+      }
+    },
+    "resume_automatic": {
+      "name": "Resume automatic control",
+      "description": "Ends a manual open or close command."
+    },
+    "reset_learning": {
+      "name": "Reset learning",
+      "description": "Forgets everything learned about the room and returns to the initial hysteresis until the room is learned again."
+    }
+  },
+  "selector": {
+    "failsafe_mode": {
+      "options": {
+        "closed": "Valve closed",
+        "open": "Valve open"
+      }
+    }
+  },
+  "issues": {
+    "insufficient_heat": {
+      "title": "{name} does not get warm",
+      "description": "The floor heating of {name} has been heating for {hours} hours without making the room 0.5 °C warmer. The room was {temperature} °C and the target {target} °C when this was detected.\n\nCheck that the actuators really open the valves, that water flows through the floor and that the supply temperature is high enough. The room may also lose more heat than the floor can give.\n\nThis message disappears when the room gets warmer or no longer needs heat."
+    }
+  }
+}

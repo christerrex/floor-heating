@@ -1,0 +1,74 @@
+{
+  "entity": {
+    "button": {
+      "open_valve": {
+        "default": "mdi:valve-open"
+      },
+      "close_valve": {
+        "default": "mdi:valve-closed"
+      },
+      "resume_automatic": {
+        "default": "mdi:thermostat-auto"
+      },
+      "reset_learning": {
+        "default": "mdi:restart"
+      }
+    },
+    "climate": {
+      "thermostat": {
+        "default": "mdi:heating-coil"
+      }
+    },
+    "sensor": {
+      "valve_state": {
+        "default": "mdi:valve"
+      },
+      "valve_position": {
+        "default": "mdi:valve"
+      },
+      "learning_progress": {
+        "default": "mdi:school"
+      },
+      "heating_rate": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "cooling_rate": {
+        "default": "mdi:thermometer-chevron-down"
+      },
+      "requested_opening": {
+        "default": "mdi:valve"
+      },
+      "predicted_temperature": {
+        "default": "mdi:thermometer-auto"
+      },
+      "floor_heat": {
+        "default": "mdi:heating-coil"
+      },
+      "balance": {
+        "default": "mdi:scale-balance"
+      }
+    },
+    "switch": {
+      "comfort_cycle": {
+        "default": "mdi:foot-print"
+      },
+      "adaptive_hysteresis": {
+        "default": "mdi:brain"
+      }
+    }
+  },
+  "services": {
+    "open_valve": {
+      "service": "mdi:valve-open"
+    },
+    "close_valve": {
+      "service": "mdi:valve-closed"
+    },
+    "resume_automatic": {
+      "service": "mdi:thermostat-auto"
+    },
+    "reset_learning": {
+      "service": "mdi:restart"
+    }
+  }
+}

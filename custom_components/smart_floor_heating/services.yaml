@@ -1,0 +1,17 @@
+open_valve: &hold
+  target:
+    entity:
+      integration: smart_floor_heating
+      domain: climate
+  fields:
+    duration:
+      example: "00:30:00"
+      selector:
+        duration:
+close_valve: *hold
+resume_automatic: &simple
+  target:
+    entity:
+      integration: smart_floor_heating
+      domain: climate
+reset_learning: *simple

@@ -1,0 +1,15 @@
+{
+  "domain": "smart_floor_heating",
+  "name": "Smart Floor Heating Thermostat",
+  "codeowners": [
+    "@christerrex"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/christerrex/floor-heating",
+  "integration_type": "device",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/christerrex/floor-heating/issues",
+  "requirements": [],
+  "version": "0.5.0"
+}

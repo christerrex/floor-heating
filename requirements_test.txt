@@ -1,0 +1,4 @@
+# The plugin pins Home Assistant; habluetooth must match that version (see
+# homeassistant/package_constraints.txt), or its fixtures fail to load.
+pytest-homeassistant-custom-component==0.13.375
+habluetooth==7.1.2
