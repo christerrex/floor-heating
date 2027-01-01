@@ -4,10 +4,10 @@
     "step": {
       "user": {
         "title": "Mitä haluat lisätä?",
-        "description": "Lisää yksi termostaatti jokaista huonetta tai vyöhykettä varten. Lisää sekoitusventtiili (shuntti), jos Home Assistantin pitää ohjata veden lämpötilaa.",
+        "description": "Lisää yksi termostaatti jokaista huonetta tai vyöhykettä varten. Lisää sekoitusventtiili (shuntti), jos Home Assistantin pitää ohjata veden lämpötilaa. Sekoitusventtiilin ohjaus on beetaversio: sitä ei ole vielä testattu kokonaan oikeilla laitteilla.",
         "menu_options": {
           "thermostat": "Huonetermostaatti",
-          "shunt": "Sekoitusventtiili (shuntti)"
+          "shunt": "Sekoitusventtiili (shuntti), beta"
         }
       },
       "thermostat": {

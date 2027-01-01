@@ -2,6 +2,8 @@
 
 Assessment of version 0.7.0, made in January 2027 with Home Assistant 2026.10.4 and 2026.1.2. It is based on a code review, static analysis, automated tests and simulations. It has not been tested on real actuators and floors, and it is not a certification.
 
+**The mixing valve control, including the failsafe script for the Shelly, is a beta version.** The tests on real hardware are not finished.
+
 **Summary:** no known vulnerabilities, no third-party modules in use and a negligible load on Home Assistant. The remaining risks are physical: software cannot replace the overheating protection of the heating system.
 
 ## Requirements for safe use

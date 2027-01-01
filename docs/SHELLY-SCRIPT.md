@@ -1,5 +1,8 @@
 # Failsafe script for the Shelly
 
+> [!NOTE]
+> **Beta.** The mixing valve control has only been tested in simulations. The tests on a real Shelly and a real mixing valve are not finished, including the failsafe script. Settings and behaviour may still change. Supervise it, and do not use it without a separate overheating protection. The room thermostats do not depend on it.
+
 A script that runs inside the Shelly 2PM. Home Assistant installs it for you. It takes care of the mixing valve when Home Assistant is down. It only needs the supply temperature sensor on the Shelly Plus Add-on.
 
 > [!WARNING]

@@ -1,5 +1,8 @@
 # Installing the mixing valve control
 
+> [!NOTE]
+> **Beta.** The mixing valve control has only been tested in simulations. The tests on a real Shelly and a real mixing valve are not finished, including the failsafe script. Settings and behaviour may still change. Supervise it, and do not use it without a separate overheating protection. The room thermostats do not depend on it.
+
 This guide connects an ESBE ARA600 3-point motor to a Shelly 2PM, with temperature sensors on the Shelly Plus Add-on.
 
 > [!CAUTION]
@@ -95,7 +98,7 @@ Do this with the pump running and the heat source warm. Do not skip it: if the o
 
 ## 6. Add the mixing valve
 
-Go to **Settings → Devices & services → Add integration → Smart Floor Heating Thermostat** and choose **Mixing valve (shunt)**.
+Go to **Settings → Devices & services → Add integration → Smart Floor Heating Thermostat** and choose **Mixing valve (shunt), beta**.
 
 | Setting | Choose |
 | --- | --- |

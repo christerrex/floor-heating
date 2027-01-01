@@ -4,10 +4,10 @@
     "step": {
       "user": {
         "title": "Vad vill du lägga till?",
-        "description": "Lägg till en termostat för varje rum eller zon. Lägg till en shunt om Home Assistant ska styra vattentemperaturen.",
+        "description": "Lägg till en termostat för varje rum eller zon. Lägg till en shunt om Home Assistant ska styra vattentemperaturen. Shuntstyrningen är en betaversion: den är inte färdigtestad på riktig utrustning.",
         "menu_options": {
           "thermostat": "Rumstermostat",
-          "shunt": "Shunt (blandningsventil)"
+          "shunt": "Shunt (blandningsventil), beta"
         }
       },
       "thermostat": {

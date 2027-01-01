@@ -4,10 +4,10 @@
     "step": {
       "user": {
         "title": "What do you want to add?",
-        "description": "Add one thermostat for each room or zone. Add a mixing valve if Home Assistant should control the water temperature.",
+        "description": "Add one thermostat for each room or zone. Add a mixing valve if Home Assistant should control the water temperature. The mixing valve is a beta version: it has not been fully tested on real hardware.",
         "menu_options": {
           "thermostat": "Room thermostat",
-          "shunt": "Mixing valve (shunt)"
+          "shunt": "Mixing valve (shunt), beta"
         }
       },
       "thermostat": {

@@ -14,7 +14,7 @@ The goal is a temperature that stays as even as possible at the target. The numb
 - **Keeps the floor from feeling cold**: opens the valve at intervals even when the room is warm enough.
 - **Knows the valve travel time**: you enter the time for full opening and full closing.
 - **Manual control**: open or close the valve for a set time, or until you resume automatic control.
-- **Mixing valve (shunt)**: optionally controls the water temperature with a heating curve, like a heat pump does. See [Mixing valve](#mixing-valve-shunt).
+- **Mixing valve (shunt), beta**: optionally controls the water temperature with a heating curve, like a heat pump does. See [Mixing valve](#mixing-valve-shunt--beta).
 
 Everything runs locally. The user interface is available in English, Swedish and Finnish.
 
@@ -33,7 +33,7 @@ Everything runs locally. The user interface is available in English, Swedish and
 
 **With HACS:** once the project is published on GitHub, add `https://github.com/christerrex/floor-heating` as a custom repository of the type *Integration*, install it and restart Home Assistant.
 
-Then go to **Settings → Devices & services → Add integration** and search for *Smart Floor Heating Thermostat*. Choose *Room thermostat*, and add one for each heating zone. Choose *Mixing valve (shunt)* if Home Assistant should also control the water temperature.
+Then go to **Settings → Devices & services → Add integration** and search for *Smart Floor Heating Thermostat*. Choose *Room thermostat*, and add one for each heating zone. Choose *Mixing valve (shunt), beta* if Home Assistant should also control the water temperature.
 
 Home Assistant shows the icon of the integration if the version supports icons that are included in custom integrations. 2026.10 does, 2026.1 does not.
 
@@ -211,7 +211,10 @@ automation:
           duration: "00:45:00"
 ```
 
-## Mixing valve (shunt)
+## Mixing valve (shunt) – beta
+
+> [!NOTE]
+> **Beta.** The mixing valve control has only been tested in simulations. The tests on a real Shelly and a real mixing valve are not finished, including the failsafe script. Settings and behaviour may still change. Supervise it, and do not use it without a separate overheating protection. The room thermostats do not depend on it.
 
 The mixing valve mixes hot water with return water from the floor. Home Assistant calculates the right water temperature from the outdoor temperature, and turns the valve with a 3-point motor, such as the ESBE ARA600 series, through two relays.
 
