@@ -122,7 +122,7 @@ Not done:
 
 - It has **not been tested on real hardware**, only in simulations.
 - Versions 0.5.0 and 0.6.0 are pushed. Version 0.7.0 is committed and tagged locally; check with `git status` whether it has been pushed.
-- The **mixing valve control and the failsafe script are beta**, because the tests on the real Shelly are not finished. When the user confirms that they work, remove the beta marking from `README.md`, `docs/INSTALL-SHUNT.md`, `docs/SHELLY-SCRIPT.md`, `SECURITY.md` and the menu text in `translations/*.json`, and mention it in `CHANGELOG.md`. The branch is `main`. `github` is the repository on GitHub and `origin` the user's own git server; keep both up to date when the user asks for a push. The links in `manifest.json` and `README.md` go to `github.com/christerrex/floor-heating`, the name that the user has chosen.
+- The **mixing valve control and the failsafe script are beta**, because the tests on the real Shelly are not finished. When the user confirms that they work, remove the beta marking from `README.md`, `docs/INSTALL-SHUNT.md`, `docs/SHELLY-SCRIPT.md`, `SECURITY.md` and the menu text in `translations/*.json`, and mention it in `CHANGELOG.md`. The branch is `main`. `origin` is the repository on GitHub, and the only remote. (The user's own git server was removed on request.) The links in `manifest.json` and `README.md` go to `github.com/christerrex/floor-heating`, the name that the user has chosen.
 
 Suggested to the user, but not requested:
 
