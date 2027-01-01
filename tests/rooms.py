@@ -18,10 +18,10 @@ class Room:
     air: float = 20.0
     slab: float = 21.0
 
-    def step(self, seconds, position, outdoor, gain=0.0):
+    def step(self, seconds, position, outdoor, gain=0.0, water=WATER):
         """Advance; `gain` is free heat, such as sunshine, in °C per hour."""
         hours = seconds / HOUR
-        flow = position * (WATER - self.slab) * self.water_to_slab
+        flow = position * (water - self.slab) * self.water_to_slab
         self.slab += hours * (flow - (self.slab - self.air) * self.slab_loss)
         loss = (self.air - outdoor) * self.room_loss
         self.air += hours * ((self.slab - self.air) * self.slab_to_room - loss + gain)

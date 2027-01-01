@@ -11,9 +11,13 @@ from .conftest import SENSOR, VALVE
 ENTITIES = {"temperature_sensor": SENSOR, "valves": [VALVE], "invert": False}
 
 
-async def _start(hass):
-    return await hass.config_entries.flow.async_init(
+async def _start(hass, kind="thermostat"):
+    flow = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
+    )
+    assert flow["type"] is FlowResultType.MENU
+    return await hass.config_entries.flow.async_configure(
+        flow["flow_id"], {"next_step_id": kind}
     )
 
 

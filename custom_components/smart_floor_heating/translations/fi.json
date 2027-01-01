@@ -3,6 +3,14 @@
   "config": {
     "step": {
       "user": {
+        "title": "Mitä haluat lisätä?",
+        "description": "Lisää yksi termostaatti jokaista huonetta tai vyöhykettä varten. Lisää sekoitusventtiili (shuntti), jos Home Assistantin pitää ohjata veden lämpötilaa.",
+        "menu_options": {
+          "thermostat": "Huonetermostaatti",
+          "shunt": "Sekoitusventtiili (shuntti)"
+        }
+      },
+      "thermostat": {
         "title": "Anturi ja venttiilit",
         "description": "Valitse, mitä termostaatti mittaa ja ohjaa.",
         "data": {
@@ -57,18 +65,92 @@
           "comfort_max_excess": "Mukavuusjaksot ohitetaan, kun huone on tätä enemmän tavoitetta lämpimämpi.",
           "manual_minutes": "Kuinka kauan painikkeet Avaa venttiili ja Sulje venttiili pitävät venttiiliä asennossaan. Venttiilin liikeaika lisätään tähän."
         }
+      },
+      "shunt": {
+        "title": "Anturit ja moottori",
+        "description": "Valitse moottorin lähdöt joko yhtenä cover-laitteena tai kahtena releenä. Kaikki lämpötilat ovat celsiusasteina (°C).",
+        "data": {
+          "name": "Nimi",
+          "water_sensor": "Menoveden lämpötila-anturi",
+          "outdoor_sensor": "Ulkolämpötilan anturi",
+          "motor_cover": "Moottori cover-laitteena",
+          "open_relay": "Avaava rele",
+          "close_relay": "Sulkeva rele",
+          "indoor_sensor": "Sisälämpötilan anturi (valinnainen)",
+          "thermostats": "Sekoitusventtiilin syöttämät termostaatit (valinnainen)",
+          "pump": "Kiertovesipumppu (valinnainen)",
+          "open_rooms": "Syöttää myös huoneita, joissa ei ole termostaattia"
+        },
+        "data_description": {
+          "water_sensor": "On oltava sekoitusventtiilin jälkeen, lattiaan menevässä putkessa.",
+          "outdoor_sensor": "Pitäisi olla varjossa.",
+          "motor_cover": "Shellylle cover-tilassa. Avaamisen on annettava lämpimämpää vettä. Jätä releet tyhjiksi.",
+          "open_relay": "Rele, joka antaa lämpimämpää vettä.",
+          "close_relay": "Rele, joka antaa kylmempää vettä.",
+          "indoor_sensor": "Säätää käyrää, kun talo on liian kylmä tai liian lämmin.",
+          "thermostats": "Näistä nähdään, milloin vesi virtaa, ja niiden avulla veden lämpötilaa nostetaan hieman, kun huone ei lämpene tarpeeksi.",
+          "pump": "Käy, kun lämpöä tarvitaan, ja pysähtyy, jos vesi on vaarallisen kuumaa.",
+          "open_rooms": "Ota käyttöön, jos vesi voi virrata, kun kaikki termostaatit ovat kiinni. Venttiiliä säädetään silloin koko ajan, ja pumppu käy niin kauan kuin lämpöä tarvitaan."
+        }
+      },
+      "curve": {
+        "title": "Lämmityskäyrä",
+        "description": "Veden lämpötila = peruslämpötila + jyrkkyys × (20 − ulkolämpötila), siirrettynä halutun sisälämpötilan mukaan ja rajojen välissä pidettynä.",
+        "data": {
+          "indoor_target": "Haluttu sisälämpötila",
+          "curve_slope": "Jyrkkyys",
+          "curve_base": "Peruslämpötila",
+          "min_water": "Veden alin lämpötila",
+          "max_water": "Veden ylin lämpötila",
+          "indoor_influence": "Sisäanturin painoarvo",
+          "outdoor_hours": "Ulkolämpötilan keskiarvoistus",
+          "heating_limit": "Lämmitysraja",
+          "max_boost": "Termostaattien suurin korotus"
+        },
+        "data_description": {
+          "indoor_target": "Siirtää koko käyrää. 1 °C lisää antaa 1 °C + jyrkkyyden verran lämpimämpää vettä.",
+          "curve_slope": "Kuinka paljon vesi lämpenee, kun ulkona kylmenee 1 °C. Lattialämmityksessä 0,3–0,6 on tavallinen.",
+          "curve_base": "Veden lämpötila, kun ulkona on 20 °C ja haluttu sisälämpötila on 20 °C.",
+          "max_water": "Noudata lattiasi rajaa. Erillinen ylikuumenemissuoja tarvitaan silti.",
+          "indoor_influence": "Arvolla 100 % yhden asteen liian kylmä huone antaa 5 °C lämpimämpää vettä. 0 käyttää vain käyrää.",
+          "outdoor_hours": "Talo reagoi hitaasti, joten käytetään liukuvaa keskiarvoa. 0 käyttää nykyistä lämpötilaa.",
+          "heating_limit": "Kun ulkolämpötilan keskiarvo on korkeampi, venttiili suljetaan ja pumppu pysäytetään.",
+          "max_boost": "Valittu termostaatti, jonka venttiilin on oltava auki lähes koko ajan, nostaa veden lämpötilaa enintään tämän verran. Termostaatit eivät koskaan laske sitä. 0 poistaa toiminnon käytöstä."
+        }
+      },
+      "motor": {
+        "title": "Moottori ja säätö",
+        "description": "3-pistemoottorin asetukset.",
+        "data": {
+          "running_seconds": "Ajoaika",
+          "settle_seconds": "Tauko säätöjen välillä",
+          "deadband": "Sallittu poikkeama",
+          "water_failsafe": "Kun menoveden anturi ei ole saatavilla",
+          "shelly_script": "Varmistusskripti Shellyssä"
+        },
+        "data_description": {
+          "running_seconds": "Aika suljetusta täysin auki. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. Tarkista tyyppikilvestä.",
+          "settle_seconds": "Aika, jossa veden lämpötila tasaantuu liikkeen jälkeen. Pidennä sitä, jos lämpötila heilahtelee.",
+          "deadband": "Moottori pysyy paikallaan, kun poikkeama tavoitteesta on tätä pienempi.",
+          "water_failsafe": "Tulee voimaan 2 minuutin kuluttua.",
+          "shelly_script": "Asentaa Shellyyn skriptin, joka pitää veden lämpötilan, jos Home Assistant ei toimi. Moottorin ja menoveden anturin on oltava samassa Shellyssä."
+        }
       }
     },
     "error": {
       "no_valves": "Valitse vähintään yksi toimilaite.",
-      "valve_in_use": "Toinen lattialämmitystermostaatti ohjaa jo yhtä näistä toimilaitteista.",
+      "valve_in_use": "Toinen termostaatti tai sekoitusventtiili ohjaa jo yhtä näistä toimilaitteista.",
       "temperature_limits": "Alimman lämpötilan on oltava ylintä matalampi, ja alun tavoitelämpötilan on oltava niiden välissä.",
-      "own_entity": "Tämän integraation entiteettejä ei voi käyttää anturina tai toimilaitteena."
+      "own_entity": "Tämän integraation entiteettejä ei voi käyttää anturina tai toimilaitteena.",
+      "motor_outputs": "Valitse joko cover-laite tai molemmat releet.",
+      "same_actuator": "Sama toimilaite on valittu useammin kuin kerran.",
+      "water_limits": "Veden alimman lämpötilan on oltava ylintä matalampi.",
+      "script_needs_shelly": "Varmistusskripti edellyttää, että moottori ja menoveden anturi ovat samassa Shellyssä."
     }
   },
   "options": {
     "step": {
-      "init": {
+      "thermostat": {
         "title": "Anturi ja venttiilit",
         "description": "Valitse, mitä termostaatti mittaa ja ohjaa.",
         "data": {
@@ -122,13 +204,86 @@
           "comfort_max_excess": "Mukavuusjaksot ohitetaan, kun huone on tätä enemmän tavoitetta lämpimämpi.",
           "manual_minutes": "Kuinka kauan painikkeet Avaa venttiili ja Sulje venttiili pitävät venttiiliä asennossaan. Venttiilin liikeaika lisätään tähän."
         }
+      },
+      "shunt": {
+        "title": "Anturit ja moottori",
+        "description": "Valitse moottorin lähdöt joko yhtenä cover-laitteena tai kahtena releenä. Kaikki lämpötilat ovat celsiusasteina (°C).",
+        "data": {
+          "water_sensor": "Menoveden lämpötila-anturi",
+          "outdoor_sensor": "Ulkolämpötilan anturi",
+          "motor_cover": "Moottori cover-laitteena",
+          "open_relay": "Avaava rele",
+          "close_relay": "Sulkeva rele",
+          "indoor_sensor": "Sisälämpötilan anturi (valinnainen)",
+          "thermostats": "Sekoitusventtiilin syöttämät termostaatit (valinnainen)",
+          "pump": "Kiertovesipumppu (valinnainen)",
+          "open_rooms": "Syöttää myös huoneita, joissa ei ole termostaattia"
+        },
+        "data_description": {
+          "water_sensor": "On oltava sekoitusventtiilin jälkeen, lattiaan menevässä putkessa.",
+          "outdoor_sensor": "Pitäisi olla varjossa.",
+          "motor_cover": "Shellylle cover-tilassa. Avaamisen on annettava lämpimämpää vettä. Jätä releet tyhjiksi.",
+          "open_relay": "Rele, joka antaa lämpimämpää vettä.",
+          "close_relay": "Rele, joka antaa kylmempää vettä.",
+          "indoor_sensor": "Säätää käyrää, kun talo on liian kylmä tai liian lämmin.",
+          "thermostats": "Näistä nähdään, milloin vesi virtaa, ja niiden avulla veden lämpötilaa nostetaan hieman, kun huone ei lämpene tarpeeksi.",
+          "pump": "Käy, kun lämpöä tarvitaan, ja pysähtyy, jos vesi on vaarallisen kuumaa.",
+          "open_rooms": "Ota käyttöön, jos vesi voi virrata, kun kaikki termostaatit ovat kiinni. Venttiiliä säädetään silloin koko ajan, ja pumppu käy niin kauan kuin lämpöä tarvitaan."
+        }
+      },
+      "curve": {
+        "title": "Lämmityskäyrä",
+        "description": "Veden lämpötila = peruslämpötila + jyrkkyys × (20 − ulkolämpötila), siirrettynä halutun sisälämpötilan mukaan ja rajojen välissä pidettynä.",
+        "data": {
+          "indoor_target": "Haluttu sisälämpötila",
+          "curve_slope": "Jyrkkyys",
+          "curve_base": "Peruslämpötila",
+          "min_water": "Veden alin lämpötila",
+          "max_water": "Veden ylin lämpötila",
+          "indoor_influence": "Sisäanturin painoarvo",
+          "outdoor_hours": "Ulkolämpötilan keskiarvoistus",
+          "heating_limit": "Lämmitysraja",
+          "max_boost": "Termostaattien suurin korotus"
+        },
+        "data_description": {
+          "indoor_target": "Siirtää koko käyrää. 1 °C lisää antaa 1 °C + jyrkkyyden verran lämpimämpää vettä.",
+          "curve_slope": "Kuinka paljon vesi lämpenee, kun ulkona kylmenee 1 °C. Lattialämmityksessä 0,3–0,6 on tavallinen.",
+          "curve_base": "Veden lämpötila, kun ulkona on 20 °C ja haluttu sisälämpötila on 20 °C.",
+          "max_water": "Noudata lattiasi rajaa. Erillinen ylikuumenemissuoja tarvitaan silti.",
+          "indoor_influence": "Arvolla 100 % yhden asteen liian kylmä huone antaa 5 °C lämpimämpää vettä. 0 käyttää vain käyrää.",
+          "outdoor_hours": "Talo reagoi hitaasti, joten käytetään liukuvaa keskiarvoa. 0 käyttää nykyistä lämpötilaa.",
+          "heating_limit": "Kun ulkolämpötilan keskiarvo on korkeampi, venttiili suljetaan ja pumppu pysäytetään.",
+          "max_boost": "Valittu termostaatti, jonka venttiilin on oltava auki lähes koko ajan, nostaa veden lämpötilaa enintään tämän verran. Termostaatit eivät koskaan laske sitä. 0 poistaa toiminnon käytöstä."
+        }
+      },
+      "motor": {
+        "title": "Moottori ja säätö",
+        "description": "3-pistemoottorin asetukset.",
+        "data": {
+          "running_seconds": "Ajoaika",
+          "settle_seconds": "Tauko säätöjen välillä",
+          "deadband": "Sallittu poikkeama",
+          "water_failsafe": "Kun menoveden anturi ei ole saatavilla",
+          "shelly_script": "Varmistusskripti Shellyssä"
+        },
+        "data_description": {
+          "running_seconds": "Aika suljetusta täysin auki. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. Tarkista tyyppikilvestä.",
+          "settle_seconds": "Aika, jossa veden lämpötila tasaantuu liikkeen jälkeen. Pidennä sitä, jos lämpötila heilahtelee.",
+          "deadband": "Moottori pysyy paikallaan, kun poikkeama tavoitteesta on tätä pienempi.",
+          "water_failsafe": "Tulee voimaan 2 minuutin kuluttua.",
+          "shelly_script": "Asentaa Shellyyn skriptin, joka pitää veden lämpötilan, jos Home Assistant ei toimi. Moottorin ja menoveden anturin on oltava samassa Shellyssä."
+        }
       }
     },
     "error": {
       "no_valves": "Valitse vähintään yksi toimilaite.",
-      "valve_in_use": "Toinen lattialämmitystermostaatti ohjaa jo yhtä näistä toimilaitteista.",
+      "valve_in_use": "Toinen termostaatti tai sekoitusventtiili ohjaa jo yhtä näistä toimilaitteista.",
       "temperature_limits": "Alimman lämpötilan on oltava ylintä matalampi, ja alun tavoitelämpötilan on oltava niiden välissä.",
-      "own_entity": "Tämän integraation entiteettejä ei voi käyttää anturina tai toimilaitteena."
+      "own_entity": "Tämän integraation entiteettejä ei voi käyttää anturina tai toimilaitteena.",
+      "motor_outputs": "Valitse joko cover-laite tai molemmat releet.",
+      "same_actuator": "Sama toimilaite on valittu useammin kuin kerran.",
+      "water_limits": "Veden alimman lämpötilan on oltava ylintä matalampi.",
+      "script_needs_shelly": "Varmistusskripti edellyttää, että moottori ja menoveden anturi ovat samassa Shellyssä."
     }
   },
   "entity": {
@@ -144,6 +299,9 @@
       },
       "reset_learning": {
         "name": "Nollaa oppiminen"
+      },
+      "calibrate": {
+        "name": "Kalibroi sekoitusventtiili"
       }
     },
     "climate": {
@@ -214,6 +372,50 @@
       },
       "floor_time_constant": {
         "name": "Lattian aikavakio"
+      },
+      "water_target": {
+        "name": "Veden tavoitelämpötila"
+      },
+      "water_temperature": {
+        "name": "Veden lämpötila"
+      },
+      "shunt_position": {
+        "name": "Sekoitusventtiilin asento"
+      },
+      "outdoor_average": {
+        "name": "Ulkolämpötilan keskiarvo"
+      },
+      "indoor_correction": {
+        "name": "Sisäanturin korjaus"
+      },
+      "shunt_status": {
+        "name": "Sekoitusventtiilin tila",
+        "state": {
+          "off": "Pois",
+          "no_heating_needed": "Lämmitystä ei tarvita",
+          "calibrating": "Kalibroidaan",
+          "waiting_for_flow": "Odottaa virtausta",
+          "regulating": "Säätää",
+          "waiting_for_heat": "Odottaa kuumaa vettä lämmönlähteestä",
+          "too_hot": "Liian kuuma",
+          "sensor_fault": "Anturivika",
+          "motor_fault": "Moottorivika"
+        }
+      },
+      "thermostat_boost": {
+        "name": "Termostaattien korotus"
+      },
+      "shelly_failsafe": {
+        "name": "Varmistus Shellyssä",
+        "state": {
+          "no_contact": "Ei yhteyttä",
+          "starting": "Käynnistyy",
+          "standby": "Valmiustila",
+          "failsafe": "Ohjaa venttiiliä",
+          "too_hot": "Liian kuuma, suljetaan",
+          "heating_off": "Lämmitys pois",
+          "sensor_fault": "Anturivika"
+        }
       }
     },
     "switch": {
@@ -222,6 +424,20 @@
       },
       "adaptive_hysteresis": {
         "name": "Ennakoiva säätö"
+      },
+      "heating": {
+        "name": "Lämmitys"
+      }
+    },
+    "number": {
+      "indoor_target": {
+        "name": "Haluttu sisälämpötila"
+      },
+      "curve_slope": {
+        "name": "Käyrän jyrkkyys"
+      },
+      "curve_base": {
+        "name": "Käyrän peruslämpötila"
       }
     }
   },
@@ -261,12 +477,30 @@
         "closed": "Venttiili kiinni",
         "open": "Venttiili auki"
       }
+    },
+    "water_failsafe": {
+      "options": {
+        "closed": "Sulje sekoitusventtiili",
+        "hold": "Säilytä asento"
+      }
     }
   },
   "issues": {
     "insufficient_heat": {
       "title": "{name} ei lämpene",
       "description": "Vyöhykkeen {name} lattialämmitys on lämmittänyt {hours} tuntia ilman, että huone on lämmennyt 0,5 °C. Kun tämä havaittiin, huoneen lämpötila oli {temperature} °C ja tavoite {target} °C.\n\nTarkista, että toimilaitteet todella avaavat venttiilit, että vesi virtaa lattiassa ja että menoveden lämpötila on riittävän korkea. Huone voi myös menettää enemmän lämpöä kuin lattia pystyy antamaan.\n\nIlmoitus poistuu, kun huone lämpenee tai ei enää tarvitse lämpöä."
+    },
+    "motor_not_stopping": {
+      "title": "{name}: sekoitusventtiilin moottori ei vastaa",
+      "description": "Home Assistant ei pysty pysäyttämään laitteen {name} moottoria, tai sen lähdöt eivät ole saatavilla. Vesi voi muuttua liian kuumaksi tai liian kylmäksi.\n\nTarkista releet ja niiden verkkoyhteys. Sulje venttiili käsin, jos vesi on liian kuumaa. Ilmoitus poistuu, kun moottori vastaa taas."
+    },
+    "water_overheated": {
+      "title": "{name}: vesi on liian kuumaa",
+      "description": "Veden lämpötila on {water} °C, vaikka sekoitusventtiilin {name} pitäisi olla kiinni. Raja on {maximum} °C.\n\nSulje kuuma vesi käsin, jos lattia kuumenee. Tarkista sitten, etteivät avaava ja sulkeva rele ole vaihtuneet keskenään, että moottori kääntää venttiiliä, että ajoaika on oikea ja ettei venttiili vuoda."
+    },
+    "failsafe_script": {
+      "title": "{name}: varmistusskripti ei toimi",
+      "description": "Home Assistantilla ei ole ollut yhteyttä laitteen {name} varmistusskriptiin noin 15 minuuttiin. Sekoitusventtiili toimii silti, mutta sitä ei ole suojattu, jos Home Assistant lakkaa toimimasta.\n\nTarkista, että Shelly on yhdistetty, että sen laiteohjelmisto on ajan tasalla ja että siinä on tilaa skriptille. Asennusta yritetään uudelleen 30 minuutin välein."
     }
   }
 }

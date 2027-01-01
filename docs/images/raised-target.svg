@@ -9,6 +9,7 @@ text { font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #66666
 .target { stroke: #666666; stroke-width: 1.5; stroke-dasharray: 6 4; fill: none }
 .line { stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; fill: none }
 .s1 { stroke: #257de0 } .s2 { stroke: #f47230 }
+.o1 { stroke: #84b9f3 } .o2 { stroke: #257de0 } .o3 { stroke: #0f4a96 }
 .f1 { fill: #257de0 } .f2 { fill: #f47230 } .track { fill: #efefef }
 @media (prefers-color-scheme: dark) {
 text { fill: #9c9c9c } .title, .note { fill: #efefef }
@@ -16,6 +17,7 @@ text { fill: #9c9c9c } .title, .note { fill: #efefef }
 .grid { stroke: #303030 } .axis { stroke: #474747 }
 .leader, .target { stroke: #9c9c9c }
 .s1 { stroke: #338ced } .s2 { stroke: #e76624 }
+.o1 { stroke: #1757ac } .o2 { stroke: #338ced } .o3 { stroke: #b6d5f8 }
 .f1 { fill: #338ced } .f2 { fill: #e76624 } .track { fill: #303030 }
 }
 </style>

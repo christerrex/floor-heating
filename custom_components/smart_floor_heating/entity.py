@@ -7,6 +7,7 @@ from homeassistant.helpers.entity import Entity
 
 from .const import DOMAIN
 from .controller import FloorHeatingController
+from .shunt_controller import ShuntController
 
 
 class FloorHeatingEntity(Entity):
@@ -15,7 +16,9 @@ class FloorHeatingEntity(Entity):
     _attr_has_entity_name = True
     _attr_should_poll = False
 
-    def __init__(self, controller: FloorHeatingController, key: str) -> None:
+    def __init__(
+        self, controller: FloorHeatingController | ShuntController, key: str
+    ) -> None:
         """Initialise the entity."""
         entry = controller.entry
         self.controller = controller
@@ -24,7 +27,7 @@ class FloorHeatingEntity(Entity):
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
             manufacturer="Smart Floor Heating",
-            model="Adaptive floor heating thermostat",
+            model=controller.model,
         )
 
     async def async_added_to_hass(self) -> None:

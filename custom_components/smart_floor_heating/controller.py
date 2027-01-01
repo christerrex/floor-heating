@@ -12,12 +12,10 @@ from homeassistant.components.climate import HVACMode
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     ATTR_ENTITY_ID,
-    ATTR_UNIT_OF_MEASUREMENT,
     EVENT_HOMEASSISTANT_STOP,
     STATE_ON,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
-    UnitOfTemperature,
 )
 from homeassistant.core import (
     CALLBACK_TYPE,
@@ -36,7 +34,6 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
-from homeassistant.util.unit_conversion import TemperatureConverter
 
 from .const import (
     CONF_CLOSING_SECONDS,
@@ -71,6 +68,7 @@ from .const import (
     TICK,
 )
 from .predictor import PredictiveControl
+from .readings import read_temperature
 from .valve import ValveState, ValveTravel
 
 _LOGGER = logging.getLogger(__name__)
@@ -131,23 +129,10 @@ def _parse_time(value: str) -> datetime:
     return dt_util.as_utc(parsed)
 
 
-def _temperature(state: State | None) -> float | None:
-    """Return the temperature in °C, None if it is missing or impossible."""
-    if state is None:
-        return None
-    try:
-        value = float(state.state)
-    except ValueError:
-        return None
-    unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
-    if unit in TemperatureConverter.VALID_UNITS:
-        value = TemperatureConverter.convert(value, unit, UnitOfTemperature.CELSIUS)
-    low, high = PLAUSIBLE_TEMPERATURES
-    return value if low <= value <= high else None  # Also excludes NaN
-
-
 class FloorHeatingController:
     """Decide when the valve is open and keep the actuators in sync."""
+
+    model = "Adaptive floor heating thermostat"
 
     def __init__(self, hass: HomeAssistant, entry: FloorHeatingConfigEntry) -> None:
         """Initialise from the config entry options."""
@@ -494,7 +479,7 @@ class FloorHeatingController:
 
     def _read_sensor(self, state: State | None) -> None:
         """Store a valid reading; keep the last one while the sensor is missing."""
-        value = _temperature(state)
+        value = read_temperature(state, PLAUSIBLE_TEMPERATURES)
         if state is None or value is None or self._is_silent(state):
             if self._sensor_lost is None:
                 self._sensor_lost = dt_util.utcnow()

@@ -3,6 +3,14 @@
   "config": {
     "step": {
       "user": {
+        "title": "What do you want to add?",
+        "description": "Add one thermostat for each room or zone. Add a mixing valve if Home Assistant should control the water temperature.",
+        "menu_options": {
+          "thermostat": "Room thermostat",
+          "shunt": "Mixing valve (shunt)"
+        }
+      },
+      "thermostat": {
         "title": "Sensor and valves",
         "description": "Choose what the thermostat measures and controls.",
         "data": {
@@ -57,18 +65,92 @@
           "comfort_max_excess": "Comfort cycles are skipped when the room is more than this above the target.",
           "manual_minutes": "How long the Open valve and Close valve buttons hold the valve. The travel time is added."
         }
+      },
+      "shunt": {
+        "title": "Sensors and motor",
+        "description": "Choose the motor outputs as one cover, or as two relays. All temperatures are in °C.",
+        "data": {
+          "name": "Name",
+          "water_sensor": "Supply temperature sensor",
+          "outdoor_sensor": "Outdoor temperature sensor",
+          "motor_cover": "Motor as cover",
+          "open_relay": "Relay for opening",
+          "close_relay": "Relay for closing",
+          "indoor_sensor": "Indoor temperature sensor (optional)",
+          "thermostats": "Thermostats supplied by the mixing valve (optional)",
+          "pump": "Circulation pump (optional)",
+          "open_rooms": "Also supplies rooms without a thermostat"
+        },
+        "data_description": {
+          "water_sensor": "Must be after the mixing valve, on the pipe to the floor.",
+          "outdoor_sensor": "Should be in the shade.",
+          "motor_cover": "For a Shelly in cover mode. Open must give warmer water. Leave the relays empty.",
+          "open_relay": "The relay that gives warmer water.",
+          "close_relay": "The relay that gives colder water.",
+          "indoor_sensor": "Adjusts the curve when the house is too cold or too warm.",
+          "thermostats": "Used to see when water flows, and to raise the water temperature a little when a room does not get warm enough.",
+          "pump": "Runs when there is heat demand, and stops if the water is dangerously hot.",
+          "open_rooms": "Turn this on if water can flow when all thermostats are closed. The valve is then always adjusted, and the pump runs as long as heating is needed."
+        }
+      },
+      "curve": {
+        "title": "Heating curve",
+        "description": "Water temperature = base temperature + slope × (20 − outdoor temperature), moved by the desired indoor temperature and kept between the limits.",
+        "data": {
+          "indoor_target": "Desired indoor temperature",
+          "curve_slope": "Slope",
+          "curve_base": "Base temperature",
+          "min_water": "Lowest water temperature",
+          "max_water": "Highest water temperature",
+          "indoor_influence": "Priority of the indoor sensor",
+          "outdoor_hours": "Averaging of the outdoor temperature",
+          "heating_limit": "Heating limit",
+          "max_boost": "Largest boost for thermostats"
+        },
+        "data_description": {
+          "indoor_target": "Moves the whole curve. 1 °C more gives 1 °C + the slope warmer water.",
+          "curve_slope": "How much warmer the water gets for each °C colder outdoors. 0.3 to 0.6 is common for floor heating.",
+          "curve_base": "Water temperature at 20 °C outdoors, with a desired indoor temperature of 20 °C.",
+          "max_water": "Follow the limit of your floor. A separate overheating protection is still needed.",
+          "indoor_influence": "At 100 %, a room that is 1 °C too cold gives 5 °C warmer water. 0 uses only the curve.",
+          "outdoor_hours": "The house reacts slowly, so a moving average is used. 0 uses the current temperature.",
+          "heating_limit": "When the average outdoor temperature is higher, the valve closes and the pump stops.",
+          "max_boost": "A selected thermostat that needs its valve open almost all the time raises the water temperature by at most this much. Thermostats never lower it. 0 turns it off."
+        }
+      },
+      "motor": {
+        "title": "Motor and regulation",
+        "description": "Settings for the 3-point motor.",
+        "data": {
+          "running_seconds": "Running time",
+          "settle_seconds": "Pause between adjustments",
+          "deadband": "Accepted deviation",
+          "water_failsafe": "When the supply sensor is unavailable",
+          "shelly_script": "Failsafe script on the Shelly"
+        },
+        "data_description": {
+          "running_seconds": "Time from closed to fully open. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. Check the label.",
+          "settle_seconds": "Time for the water temperature to settle after a movement. Increase it if the temperature swings.",
+          "deadband": "The motor stands still within this distance from the target.",
+          "water_failsafe": "Applies after 2 minutes.",
+          "shelly_script": "Installs a script on the Shelly that keeps the water temperature if Home Assistant is down. The motor and the supply sensor must be on the same Shelly."
+        }
       }
     },
     "error": {
       "no_valves": "Select at least one actuator.",
-      "valve_in_use": "Another floor heating thermostat already controls one of these actuators.",
+      "valve_in_use": "Another thermostat or mixing valve already controls one of these actuators.",
       "temperature_limits": "The lowest temperature must be below the highest, and the initial target must be between them.",
-      "own_entity": "Entities of this integration cannot be used as sensor or actuator."
+      "own_entity": "Entities of this integration cannot be used as sensor or actuator.",
+      "motor_outputs": "Select either a cover or both relays.",
+      "same_actuator": "The same actuator is selected more than once.",
+      "water_limits": "The lowest water temperature must be below the highest.",
+      "script_needs_shelly": "The failsafe script needs the motor and the supply temperature sensor to be on the same Shelly."
     }
   },
   "options": {
     "step": {
-      "init": {
+      "thermostat": {
         "title": "Sensor and valves",
         "description": "Choose what the thermostat measures and controls.",
         "data": {
@@ -122,13 +204,86 @@
           "comfort_max_excess": "Comfort cycles are skipped when the room is more than this above the target.",
           "manual_minutes": "How long the Open valve and Close valve buttons hold the valve. The travel time is added."
         }
+      },
+      "shunt": {
+        "title": "Sensors and motor",
+        "description": "Choose the motor outputs as one cover, or as two relays. All temperatures are in °C.",
+        "data": {
+          "water_sensor": "Supply temperature sensor",
+          "outdoor_sensor": "Outdoor temperature sensor",
+          "motor_cover": "Motor as cover",
+          "open_relay": "Relay for opening",
+          "close_relay": "Relay for closing",
+          "indoor_sensor": "Indoor temperature sensor (optional)",
+          "thermostats": "Thermostats supplied by the mixing valve (optional)",
+          "pump": "Circulation pump (optional)",
+          "open_rooms": "Also supplies rooms without a thermostat"
+        },
+        "data_description": {
+          "water_sensor": "Must be after the mixing valve, on the pipe to the floor.",
+          "outdoor_sensor": "Should be in the shade.",
+          "motor_cover": "For a Shelly in cover mode. Open must give warmer water. Leave the relays empty.",
+          "open_relay": "The relay that gives warmer water.",
+          "close_relay": "The relay that gives colder water.",
+          "indoor_sensor": "Adjusts the curve when the house is too cold or too warm.",
+          "thermostats": "Used to see when water flows, and to raise the water temperature a little when a room does not get warm enough.",
+          "pump": "Runs when there is heat demand, and stops if the water is dangerously hot.",
+          "open_rooms": "Turn this on if water can flow when all thermostats are closed. The valve is then always adjusted, and the pump runs as long as heating is needed."
+        }
+      },
+      "curve": {
+        "title": "Heating curve",
+        "description": "Water temperature = base temperature + slope × (20 − outdoor temperature), moved by the desired indoor temperature and kept between the limits.",
+        "data": {
+          "indoor_target": "Desired indoor temperature",
+          "curve_slope": "Slope",
+          "curve_base": "Base temperature",
+          "min_water": "Lowest water temperature",
+          "max_water": "Highest water temperature",
+          "indoor_influence": "Priority of the indoor sensor",
+          "outdoor_hours": "Averaging of the outdoor temperature",
+          "heating_limit": "Heating limit",
+          "max_boost": "Largest boost for thermostats"
+        },
+        "data_description": {
+          "indoor_target": "Moves the whole curve. 1 °C more gives 1 °C + the slope warmer water.",
+          "curve_slope": "How much warmer the water gets for each °C colder outdoors. 0.3 to 0.6 is common for floor heating.",
+          "curve_base": "Water temperature at 20 °C outdoors, with a desired indoor temperature of 20 °C.",
+          "max_water": "Follow the limit of your floor. A separate overheating protection is still needed.",
+          "indoor_influence": "At 100 %, a room that is 1 °C too cold gives 5 °C warmer water. 0 uses only the curve.",
+          "outdoor_hours": "The house reacts slowly, so a moving average is used. 0 uses the current temperature.",
+          "heating_limit": "When the average outdoor temperature is higher, the valve closes and the pump stops.",
+          "max_boost": "A selected thermostat that needs its valve open almost all the time raises the water temperature by at most this much. Thermostats never lower it. 0 turns it off."
+        }
+      },
+      "motor": {
+        "title": "Motor and regulation",
+        "description": "Settings for the 3-point motor.",
+        "data": {
+          "running_seconds": "Running time",
+          "settle_seconds": "Pause between adjustments",
+          "deadband": "Accepted deviation",
+          "water_failsafe": "When the supply sensor is unavailable",
+          "shelly_script": "Failsafe script on the Shelly"
+        },
+        "data_description": {
+          "running_seconds": "Time from closed to fully open. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. Check the label.",
+          "settle_seconds": "Time for the water temperature to settle after a movement. Increase it if the temperature swings.",
+          "deadband": "The motor stands still within this distance from the target.",
+          "water_failsafe": "Applies after 2 minutes.",
+          "shelly_script": "Installs a script on the Shelly that keeps the water temperature if Home Assistant is down. The motor and the supply sensor must be on the same Shelly."
+        }
       }
     },
     "error": {
       "no_valves": "Select at least one actuator.",
-      "valve_in_use": "Another floor heating thermostat already controls one of these actuators.",
+      "valve_in_use": "Another thermostat or mixing valve already controls one of these actuators.",
       "temperature_limits": "The lowest temperature must be below the highest, and the initial target must be between them.",
-      "own_entity": "Entities of this integration cannot be used as sensor or actuator."
+      "own_entity": "Entities of this integration cannot be used as sensor or actuator.",
+      "motor_outputs": "Select either a cover or both relays.",
+      "same_actuator": "The same actuator is selected more than once.",
+      "water_limits": "The lowest water temperature must be below the highest.",
+      "script_needs_shelly": "The failsafe script needs the motor and the supply temperature sensor to be on the same Shelly."
     }
   },
   "entity": {
@@ -144,6 +299,9 @@
       },
       "reset_learning": {
         "name": "Reset learning"
+      },
+      "calibrate": {
+        "name": "Calibrate mixing valve"
       }
     },
     "climate": {
@@ -214,6 +372,50 @@
       },
       "floor_time_constant": {
         "name": "Floor time constant"
+      },
+      "water_target": {
+        "name": "Target water temperature"
+      },
+      "water_temperature": {
+        "name": "Water temperature"
+      },
+      "shunt_position": {
+        "name": "Mixing valve position"
+      },
+      "outdoor_average": {
+        "name": "Average outdoor temperature"
+      },
+      "indoor_correction": {
+        "name": "Indoor correction"
+      },
+      "shunt_status": {
+        "name": "Mixing valve status",
+        "state": {
+          "off": "Off",
+          "no_heating_needed": "No heating needed",
+          "calibrating": "Calibrating",
+          "waiting_for_flow": "Waiting for flow",
+          "regulating": "Regulating",
+          "waiting_for_heat": "Waiting for hot water",
+          "too_hot": "Too hot",
+          "sensor_fault": "Sensor fault",
+          "motor_fault": "Motor fault"
+        }
+      },
+      "thermostat_boost": {
+        "name": "Boost from thermostats"
+      },
+      "shelly_failsafe": {
+        "name": "Failsafe on the Shelly",
+        "state": {
+          "no_contact": "No contact",
+          "starting": "Starting",
+          "standby": "Standby",
+          "failsafe": "In control",
+          "too_hot": "Too hot, closing",
+          "heating_off": "Heating off",
+          "sensor_fault": "Sensor fault"
+        }
       }
     },
     "switch": {
@@ -222,6 +424,20 @@
       },
       "adaptive_hysteresis": {
         "name": "Predictive control"
+      },
+      "heating": {
+        "name": "Heating"
+      }
+    },
+    "number": {
+      "indoor_target": {
+        "name": "Desired indoor temperature"
+      },
+      "curve_slope": {
+        "name": "Curve slope"
+      },
+      "curve_base": {
+        "name": "Curve base temperature"
       }
     }
   },
@@ -261,12 +477,30 @@
         "closed": "Valve closed",
         "open": "Valve open"
       }
+    },
+    "water_failsafe": {
+      "options": {
+        "closed": "Close the mixing valve",
+        "hold": "Keep the position"
+      }
     }
   },
   "issues": {
     "insufficient_heat": {
       "title": "{name} does not get warm",
       "description": "The floor heating of {name} has been heating for {hours} hours without making the room 0.5 °C warmer. The room was {temperature} °C and the target {target} °C when this was detected.\n\nCheck that the actuators really open the valves, that water flows through the floor and that the supply temperature is high enough. The room may also lose more heat than the floor can give.\n\nThis message disappears when the room gets warmer or no longer needs heat."
+    },
+    "motor_not_stopping": {
+      "title": "{name}: the motor of the mixing valve does not respond",
+      "description": "Home Assistant cannot stop the motor of {name}, or its outputs are unavailable. The water may get too hot or too cold.\n\nCheck the relays and their network connection. Close the valve by hand if the water is too hot. This message disappears when the motor responds again."
+    },
+    "water_overheated": {
+      "title": "{name}: the water is too hot",
+      "description": "The water is {water} °C, although the mixing valve {name} should be closed. The limit is {maximum} °C.\n\nClose the hot water by hand if the floor gets hot. Then check that the relays for opening and closing are not swapped, that the motor turns the valve, that the running time is right and that the valve does not leak."
+    },
+    "failsafe_script": {
+      "title": "{name}: the failsafe script does not work",
+      "description": "Home Assistant has had no contact with the failsafe script of {name} for about 15 minutes. The mixing valve still works, but it is not protected if Home Assistant goes down.\n\nCheck that the Shelly is connected, that its firmware is up to date and that it has room for a script. The installation is tried again every 30 minutes."
     }
   }
 }

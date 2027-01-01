@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run every check of the project, in parallel. The first run installs the tools.
-# Needs uv and git. Everything is kept outside the project folder.
+# Needs uv and git. Set FLOOR_JOBS to run more or fewer checks at a time (default 6). Everything is kept outside the project folder.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -24,7 +24,8 @@ setup_old() {
   # The pinned lru-dict has no wheel for Linux on ARM, and building needs gcc.
   echo 'lru-dict>=1.3.0' > "$DEV/overrides.txt"
   uv pip install -q --python "$DEV/old-$OLD_PLUGIN/bin/python" \
-    --override "$DEV/overrides.txt" "pytest-homeassistant-custom-component==$OLD_PLUGIN"
+    --override "$DEV/overrides.txt" "pytest-homeassistant-custom-component==$OLD_PLUGIN" \
+    "$(grep ^quickjs-ng requirements_test.txt)"
   touch "$DEV/old-$OLD_PLUGIN/ready"
 }
 setup_hassfest() {
@@ -39,7 +40,15 @@ wait $a; wait $b; wait $c
 NEW="$DEV/new-$NEW_HA/bin"; OLD="$DEV/old-$OLD_PLUGIN/bin"; ROOT="$PWD"
 rm -rf "$LOGS"; mkdir -p "$LOGS"
 pids=(); names=()
-run() { local name=$1; shift; "$@" > "$LOGS/$name.log" 2>&1 & pids+=($!); names+=("$name"); }
+# Each test process needs up to about 500 MB, so do not start all of them at once.
+CORES=$(getconf _NPROCESSORS_ONLN)
+JOBS="${FLOOR_JOBS:-$(( CORES < 6 ? CORES : 6 ))}"
+run() {
+  local name=$1; shift
+  while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do sleep 0.2; done
+  "$@" > "$LOGS/$name.log" 2>&1 &
+  pids+=($!); names+=("$name")
+}
 hassfest() {
   cd "$DEV/core-$NEW_HA"
   PATH="$NEW:$PATH" PYTHONPATH="$PWD" "$NEW/python" -m script.hassfest --action validate \

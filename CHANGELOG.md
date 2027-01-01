@@ -2,6 +2,29 @@
 
 The versions follow [semantic versioning](https://semver.org/). Before 1.0, a new minor version can change how the thermostat behaves.
 
+## 0.7.0 (not released yet)
+
+### Added
+
+- Control of a mixing valve (shunt) with a 3-point motor, such as the ESBE ARA600 series, through two relays or a cover.
+- Heating curve with base temperature, slope, lowest and highest water temperature.
+- The desired indoor temperature moves the curve, and an optional indoor sensor corrects it with a selectable priority.
+- Thermostats can raise the water temperature by at most 2 °C (adjustable) when a room does not get warm enough. They never lower it.
+- Support for rooms with and without thermostats on the same mixing valve.
+- Optional control of the circulation pump.
+- Installation guide with wiring diagrams for the ESBE ARA600, Shelly 2PM and Shelly Plus Add-on.
+- Failsafe script for the Shelly, which keeps the water temperature when Home Assistant is down. Home Assistant can install, update and remove it.
+- Protection against too hot water, sensor and motor faults, with errors under **Settings → Repairs**.
+
+### Changed
+
+- When the integration is added, you first choose between a room thermostat and a mixing valve.
+
+### When you update
+
+- Existing thermostats are not affected.
+- Read the safety requirements in `SECURITY.md` before you let Home Assistant control the water temperature.
+
 ## 0.6.0 (2026-12-31)
 
 ### Added

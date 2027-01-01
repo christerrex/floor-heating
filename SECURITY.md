@@ -1,15 +1,17 @@
 # Safety and security
 
-Assessment of version 0.6.0, made in December 2026 with Home Assistant 2026.10.4 and 2026.1.2. It is based on a code review, static analysis, automated tests and simulations. It has not been tested on real actuators and floors, and it is not a certification.
+Assessment of version 0.7.0, made in January 2027 with Home Assistant 2026.10.4 and 2026.1.2. It is based on a code review, static analysis, automated tests and simulations. It has not been tested on real actuators and floors, and it is not a certification.
 
 **Summary:** no known vulnerabilities, no third-party modules in use and a negligible load on Home Assistant. The remaining risks are physical: software cannot replace the overheating protection of the heating system.
 
 ## Requirements for safe use
 
-1. The heating system must limit the water temperature by itself, with a mixing valve and an overheating protection that work without Home Assistant.
+1. The heating system must limit the water temperature by itself, with an overheating protection that works without Home Assistant, and normally also with a mixing valve that does.
 2. Without power, the actuators should go to the position that is safe in your house. That is normally closed.
 3. Use the failsafe mode *Valve open* only if the floor tolerates continuous heating at the limited water temperature.
 4. Set a duration when you open the valve by hand.
+5. **With a mixing valve controlled by Home Assistant**, requirement 1 is even more important: the mixing valve no longer limits the temperature by itself. Use a separate limit thermostat on the supply pipe that stops the pump or the hot water.
+6. Limit the running time in the relay as well: an auto-off timer of 40 seconds, or the longest movement time in cover mode.
 
 ## Physical safety
 
@@ -25,12 +27,30 @@ Assessment of version 0.6.0, made in December 2026 with Home Assistant 2026.10.4
 | Stored data damaged | The thermostat starts with the initial settings and the log warns. |
 | Thermostat removed | Its valves are closed. |
 
+### Mixing valve
+
+| Event | What happens |
+| --- | --- |
+| Both relays at the same time | The other relay is turned off and checked before the motor starts. In cover mode, the relay device itself manages both outputs. |
+| A relay stays on, or is turned on by someone else | It is turned off within about 15 seconds, and the position is found again. After 3 failed attempts an error is shown. |
+| Water more than 2 °C above the highest temperature | The valve is closed completely. At 5 °C the pump is stopped, if it is selected. |
+| Supply sensor unavailable or frozen | The failsafe mode applies. A sensor that shows no change at all while the valve makes half of its travel counts as frozen. |
+| The estimated position is wrong | The measured temperature decides. If the water is too hot although the valve should be closed, the motor goes on closing. |
+| The heat source delivers nothing for a while | The valve stops opening, to avoid a surge of hot water afterwards. |
+| The water stands still | The valve is not adjusted, if all rooms have a selected thermostat and *Also supplies rooms without a thermostat* is off. With the wrong setting, a sensor in still water can make the valve open too much. |
+| The system clock is changed | No effect. All times are measured with a clock that cannot be changed. |
+| Home Assistant stops | The motor is stopped. After a crash, the motor is stopped at the next start. |
+
 ### Remaining risks
 
 | Risk | Consequence | What you can do |
 | --- | --- | --- |
 | Home Assistant stops or crashes while the valve is open | The valve stays open until Home Assistant is back | Requirement 1. Some actuators and relays also have an automatic switch-off timer; set it to well above the normal opening time. |
 | The frozen sensor timeout is turned off | A frozen sensor can cause heating without a limit | Turn it off only for a reliable sensor, or add your own alert. |
+| Home Assistant crashes, or the network fails, during a motor pulse | The mixing valve can open completely | Requirements 5 and 6. The [failsafe script](docs/SHELLY-SCRIPT.md) closes a valve that gives much too hot water, but it uses the same Shelly and sensor. |
+| Home Assistant is down and the failsafe script is not used | The mixing valve stays in its position while the weather changes | Use the failsafe script |
+| The heat returns suddenly, for example after tap water heating | In simulations, up to 3 minutes with water more than 2 °C too hot | Requirement 5. Limit the temperature of the heat source. |
+| The relays for opening and closing are swapped | The valve opens when it should close. An error is shown when the water stays too hot. | Make the [tests in the installation guide](docs/INSTALL-SHUNT.md#5-test-before-you-let-home-assistant-control) before use. |
 | Relay or valve stuck open | The floor is heated without control | Requirement 1 |
 | Sensor shows a plausible but wrong value, or keeps reporting an old one | The room gets too warm or too cold | Place the sensor well and replace its battery in time. |
 | Sensor frozen at a high value | The room is not heated | Add an alert for a sensor that has not changed for long. |
@@ -41,10 +61,10 @@ Assessment of version 0.6.0, made in December 2026 with Home Assistant 2026.10.4
 
 | Area | Assessment |
 | --- | --- |
-| Network | The integration makes no connections and opens no ports. |
+| Network | The integration makes no connections of its own and opens no ports. If you turn on the failsafe script, it uses the existing connection of the Shelly integration to install the script and to send the wanted temperature every minute. |
 | Personal data | Nothing is sent anywhere. Settings, state and the learned model are stored in the Home Assistant configuration folder. |
 | Credentials | None are used or stored. |
-| Code execution | No dynamic code, shell commands or templates. |
+| Code execution | No dynamic code, shell commands or templates in Home Assistant. The failsafe script runs on the Shelly, and only if you turn it on. It is included in the integration and is not downloaded. |
 | Files | Only through the storage helper of Home Assistant. |
 | Permissions | The actions are entity actions, so the user permissions of Home Assistant apply. Anyone who may control the climate entity may also open the valve without a time limit. |
 | Actuators | Only the configured entities are commanded, and only to open and close. |
@@ -70,6 +90,7 @@ These are listed in `requirements_test.txt` and are never installed in Home Assi
 | Module | License | Assessment |
 | --- | --- | --- |
 | `pytest-homeassistant-custom-component` 0.13.375 | MIT | No known vulnerabilities |
+| `quickjs-ng` 0.18.0.2 | MIT | Runs the Shelly script in the tests. No known vulnerabilities. |
 | `habluetooth` 7.1.2 | Apache 2.0 | No known vulnerabilities. Deliberately old: it must match the tested Home Assistant version. |
 
 The check covered these packages, not everything that they install in turn. Install them in a virtual environment.
@@ -85,10 +106,14 @@ Measured in a simulated zone with a temperature report every minute:
 | Database | About 2,200 state changes per day |
 | Storage | About 100 writes of 3 kB per day. When the valve does not move, one write every 30 minutes. |
 
+A mixing valve is evaluated every 10 seconds. With steady temperatures it caused fewer than 50 state changes per hour in a simulation; a varying supply temperature gives more. The state is saved after every motor pulse, at most once per 10 seconds.
+
 A sensor that reports many times per second is limited to one calculation per 10 seconds after a short burst, plus the regular one every 30 seconds. All calculations are short and nothing waits for a reply, so Home Assistant is not blocked. If the database grows too much, [exclude](https://www.home-assistant.io/integrations/recorder/) the sensors you do not need.
 
 ## How it was tested
 
+- `tests/test_shunt.py` runs the mixing valve with simulated relays, motor and pipes, and checks every second that the relays are never on together. Random events are included. `tests/test_together.py` adds a room with a thermostat.
+- `tests/test_shelly_script.py` runs the failsafe script in a JavaScript engine with a simulated mixing valve, and `tests/test_shelly_install.py` installs it on a simulated Shelly.
 - `tests/test_robustness.py` provokes the events above. It also runs 1,600 random events, such as failures, commands and restarts, and checks that the safety rules hold and that no error is logged.
 - 25 reloads in a row leave no timers or listeners behind.
 - Bandit (security analysis) and hassfest (the validator of Home Assistant) report no problems.
@@ -99,6 +124,7 @@ A sensor that reports many times per second is limited to one calculation per 10
 | Expected change | Risk | Preparation |
 | --- | --- | --- |
 | Home Assistant changes or removes functions | Medium. The most likely reason for the integration to stop working. The thermostat is then not loaded and **the valves stay where they are**. | Run the tests with the new version before updating Home Assistant. Read the release notes for custom integrations. |
+| The connection inside the Shelly integration changes | Medium. The failsafe script can no longer be installed or informed, and takes over although Home Assistant works. A message is shown. | Everything else continues to work. Install the script by hand until the integration is updated. |
 | `voluptuous` disappears completely | Low | Already handled: `compat.py` uses `probatio` when it exists. When support for older versions is dropped, the file can be removed. |
 | A new Python version | Low | Only common parts of the standard library are used. |
 | A vulnerability in Home Assistant or its modules | Low for this integration, which receives no data from the network | Keep Home Assistant updated. |

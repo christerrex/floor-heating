@@ -22,6 +22,8 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .controller import FloorHeatingConfigEntry, FloorHeatingController
 from .entity import FloorHeatingEntity
+from .shelly_failsafe import FailsafeState
+from .shunt_controller import ShuntController, ShuntStatus
 from .valve import ValveState
 
 
@@ -45,6 +47,10 @@ def _requested_opening(controller: FloorHeatingController) -> int | None:
 def _predicted_temperature(controller: FloorHeatingController) -> float | None:
     value = controller.predicted_temperature
     return None if value is None else round(value, 1)
+
+
+def _outdoor_average(controller: ShuntController) -> float | None:
+    return None if controller.outdoor is None else round(controller.outdoor, 1)
 
 
 SENSORS = (
@@ -128,14 +134,92 @@ SENSORS = (
 )
 
 
+SHUNT_SENSORS = (
+    FloorHeatingSensorDescription(
+        key="shunt_status",
+        translation_key="shunt_status",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(ShuntStatus),
+        value_fn=lambda controller: controller.status,
+    ),
+    FloorHeatingSensorDescription(
+        key="water_target",
+        translation_key="water_target",
+        state_class=SensorStateClass.MEASUREMENT,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        value_fn=lambda controller: round(controller.target, 1),
+    ),
+    FloorHeatingSensorDescription(
+        key="water_temperature",
+        translation_key="water_temperature",
+        state_class=SensorStateClass.MEASUREMENT,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        suggested_display_precision=1,
+        value_fn=lambda controller: controller.water,
+    ),
+    FloorHeatingSensorDescription(
+        key="shunt_position",
+        translation_key="shunt_position",
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=PERCENTAGE,
+        value_fn=lambda controller: _percent(controller.control.position),
+    ),
+    FloorHeatingSensorDescription(
+        key="outdoor_average",
+        translation_key="outdoor_average",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        value_fn=_outdoor_average,
+    ),
+    FloorHeatingSensorDescription(
+        key="indoor_correction",
+        translation_key="indoor_correction",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        device_class=SensorDeviceClass.TEMPERATURE_DELTA,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        value_fn=lambda controller: round(controller.indoor_correction, 1),
+    ),
+    FloorHeatingSensorDescription(
+        key="thermostat_boost",
+        translation_key="thermostat_boost",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        device_class=SensorDeviceClass.TEMPERATURE_DELTA,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        value_fn=lambda controller: round(controller.boost, 1),
+    ),
+)
+
+
+FAILSAFE_SENSORS = (
+    FloorHeatingSensorDescription(
+        key="shelly_failsafe",
+        translation_key="shelly_failsafe",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(FailsafeState),
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda controller: controller.failsafe.state,
+    ),
+)
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: FloorHeatingConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the sensors."""
+    controller = entry.runtime_data
+    descriptions = SHUNT_SENSORS if isinstance(controller, ShuntController) else SENSORS
+    if isinstance(controller, ShuntController) and controller.script_wanted:
+        descriptions += FAILSAFE_SENSORS
     async_add_entities(
-        FloorHeatingSensor(entry.runtime_data, description) for description in SENSORS
+        FloorHeatingSensor(controller, description) for description in descriptions
     )
 
 

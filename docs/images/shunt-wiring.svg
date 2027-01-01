@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 594" width="820" height="594" role="img">
+<title>Wiring of a Shelly 2PM with an ESBE ARA600 motor and temperature sensors on the Shelly Plus Add-on</title>
+<style>text{font:13px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#191919}.t{font-size:17px;font-weight:600}.b{font-weight:600}.s{fill:#666666;font-size:12px}
+.bg{fill:#ffffff}.box{fill:#f4f4f4;stroke:#8a8a8a;stroke-width:1.5}.zone{fill:none;stroke:#c2c2c2;stroke-dasharray:6 4}.term{fill:#ffffff;stroke:#8a8a8a}
+.w{fill:none;stroke-width:3;stroke-linejoin:round}.L{stroke:#9a5b2e}.N{stroke:#257de0}.up{stroke:#e0402a}.dn{stroke:#191919}.lv{stroke:#008a17}.hot{stroke:#e0402a;stroke-width:6}.mix{stroke:#f2a600;stroke-width:6}.cold{stroke:#257de0;stroke-width:6}.ctl{stroke:#666666;stroke-width:1.5;stroke-dasharray:4 4}
+@media (prefers-color-scheme: dark){text{fill:#efefef}.s{fill:#9c9c9c}.bg{fill:#191919}.box{fill:#262626;stroke:#8a8a8a}.zone{stroke:#474747}.term{fill:#191919}.L{stroke:#c98a5a}.N{stroke:#338ced}.up,.hot{stroke:#eb6263}.dn{stroke:#efefef}.lv{stroke:#0aac23}.mix{stroke:#d28e05}.cold{stroke:#338ced}.ctl{stroke:#9c9c9c}}</style>
+<rect class="bg" width="820" height="594" rx="8"/>
+<text x="24" y="32" class="t" text-anchor="start">Wiring: Shelly 2PM, ESBE ARA600 (230 V, 3-point) and Shelly Plus Add-on</text>
+<rect class="zone" x="16" y="52" width="788" height="282" rx="8"/>
+<text x="28" y="72" class="b" text-anchor="start">230 V: electrician only</text>
+<rect class="box" x="36" y="130" width="120" height="92" rx="6"/><text x="96.0" y="152" class="b" text-anchor="middle">Supply</text><text x="96.0" y="169" class="s" text-anchor="middle">breaker and</text><text x="96.0" y="186" class="s" text-anchor="middle">all-pole switch</text>
+<rect class="box" x="290" y="110" width="210" height="130" rx="6"/><text x="395.0" y="132" class="b" text-anchor="middle">Shelly 2PM</text>
+<text x="395" y="186" class="s" text-anchor="middle">cover profile, or</text>
+<text x="395" y="202" class="s" text-anchor="middle">two switches</text>
+<rect class="box" x="640" y="110" width="140" height="130" rx="6"/><text x="710.0" y="132" class="b" text-anchor="middle">ESBE ARA600</text><text x="710.0" y="149" class="s" text-anchor="middle">230 V version</text><text x="710.0" y="166" class="s" text-anchor="middle">use the wiring</text><text x="710.0" y="183" class="s" text-anchor="middle">sheet of the motor</text>
+<circle class="term" cx="290" cy="150" r="6"/><text x="290" y="150" class="b" text-anchor="middle"></text>
+<circle class="term" cx="290" cy="215" r="6"/><text x="290" y="215" class="b" text-anchor="middle"></text>
+<circle class="term" cx="500" cy="150" r="6"/><text x="500" y="150" class="b" text-anchor="middle"></text>
+<circle class="term" cx="500" cy="215" r="6"/><text x="500" y="215" class="b" text-anchor="middle"></text>
+<text x="304" y="155" class="b" text-anchor="start">L</text>
+<text x="304" y="220" class="b" text-anchor="start">N</text>
+<text x="486" y="155" class="b" text-anchor="end">O1</text>
+<text x="486" y="220" class="b" text-anchor="end">O2</text>
+<path class="w L" d="M156 150H284"/>
+<path class="w N" d="M156 215H284"/>
+<text x="220" y="142" class="s" text-anchor="middle">L</text>
+<text x="220" y="207" class="s" text-anchor="middle">N</text>
+<path class="w L" d="M506 150H634"/>
+<text x="570" y="142" class="s" text-anchor="middle">open = warmer</text>
+<path class="w L" d="M506 215H634"/>
+<text x="570" y="207" class="s" text-anchor="middle">close = colder</text>
+<path class="w N" d="M220 215V286H710V240"/>
+<text x="560" y="278" class="s" text-anchor="middle">N to the common wire of the motor</text>
+<text x="28" y="318" class="s" text-anchor="start">S1 and S2 are not used. The colours in this drawing are not the colours of the motor wires.</text>
+<rect class="zone" x="16" y="352" width="788" height="226" rx="8"/>
+<text x="28" y="372" class="b" text-anchor="start">Low voltage: keep apart from the 230 V wires</text>
+<path class="w ctl" d="M395 240V300M395 325V392"/>
+<text x="405" y="377" class="s" text-anchor="start">plugged into the back of the Shelly</text>
+<rect class="box" x="290" y="392" width="210" height="70" rx="6"/><text x="395.0" y="414" class="b" text-anchor="middle">Shelly Plus Add-on</text>
+<circle class="term" cx="340" cy="462" r="6"/><text x="340" y="450" class="b" text-anchor="middle">VCC</text>
+<circle class="term" cx="395" cy="462" r="6"/><text x="395" y="450" class="b" text-anchor="middle">DATA</text>
+<circle class="term" cx="450" cy="462" r="6"/><text x="450" y="450" class="b" text-anchor="middle">GND</text>
+<rect class="box" x="310" y="516" width="170" height="46" rx="6"/><text x="395.0" y="538" class="b" text-anchor="middle">DS18B20</text><text x="395.0" y="555" class="s" text-anchor="middle">on the supply pipe</text>
+<path class="w up" d="M340 468V516"/>
+<path class="w lv" d="M395 468V516"/>
+<path class="w dn" d="M450 468V516"/>
+<text x="500" y="532" class="s" text-anchor="start">The outdoor and indoor sensors can be</text>
+<text x="500" y="549" class="s" text-anchor="start">any temperature sensors in Home Assistant.</text>
+</svg>

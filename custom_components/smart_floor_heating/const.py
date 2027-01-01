@@ -5,7 +5,23 @@ from datetime import timedelta
 from homeassistant.const import Platform
 
 DOMAIN = "smart_floor_heating"
-PLATFORMS = [Platform.BUTTON, Platform.CLIMATE, Platform.SENSOR, Platform.SWITCH]
+THERMOSTAT_PLATFORMS = [
+    Platform.BUTTON,
+    Platform.CLIMATE,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
+SHUNT_PLATFORMS = [
+    Platform.BUTTON,
+    Platform.NUMBER,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
+
+# What a config entry controls. Entries of version 0.6 and older have no type.
+CONF_TYPE = "type"
+TYPE_THERMOSTAT = "thermostat"
+TYPE_SHUNT = "shunt"
 
 # Configuration keys. Temperatures are in °C; units of time are in the key names.
 CONF_TEMPERATURE_SENSOR = "temperature_sensor"
@@ -48,6 +64,52 @@ DEFAULTS = {
     CONF_HEATING_WARNING_HOURS: 48,
 }
 
+# Configuration keys of a shunt.
+CONF_WATER_SENSOR = "water_sensor"
+CONF_OUTDOOR_SENSOR = "outdoor_sensor"
+CONF_INDOOR_SENSOR = "indoor_sensor"
+CONF_MOTOR_COVER = "motor_cover"
+CONF_OPEN_RELAY = "open_relay"
+CONF_CLOSE_RELAY = "close_relay"
+CONF_PUMP = "pump"
+CONF_THERMOSTATS = "thermostats"
+CONF_OPEN_ROOMS = "open_rooms"
+CONF_MAX_BOOST = "max_boost"
+CONF_INDOOR_TARGET = "indoor_target"
+CONF_CURVE_SLOPE = "curve_slope"
+CONF_CURVE_BASE = "curve_base"
+CONF_MIN_WATER = "min_water"
+CONF_MAX_WATER = "max_water"
+CONF_INDOOR_INFLUENCE = "indoor_influence"
+CONF_OUTDOOR_HOURS = "outdoor_hours"
+CONF_HEATING_LIMIT = "heating_limit"
+CONF_RUNNING_SECONDS = "running_seconds"
+CONF_SETTLE_SECONDS = "settle_seconds"
+CONF_DEADBAND = "deadband"
+CONF_WATER_FAILSAFE = "water_failsafe"
+CONF_SHELLY_SCRIPT = "shelly_script"
+FAILSAFE_HOLD = "hold"
+
+SHUNT_DEFAULTS = {
+    CONF_OPEN_ROOMS: True,
+    CONF_MAX_BOOST: 2.0,
+    CONF_INDOOR_TARGET: 21.0,
+    CONF_CURVE_SLOPE: 0.5,
+    CONF_CURVE_BASE: 25.0,
+    CONF_MIN_WATER: 20.0,
+    CONF_MAX_WATER: 40.0,
+    CONF_INDOOR_INFLUENCE: 50,
+    CONF_OUTDOOR_HOURS: 2.0,
+    CONF_HEATING_LIMIT: 17.0,
+    CONF_RUNNING_SECONDS: 120,
+    CONF_SETTLE_SECONDS: 60,
+    CONF_DEADBAND: 0.5,
+    CONF_WATER_FAILSAFE: FAILSAFE_CLOSED,
+    CONF_SHELLY_SCRIPT: False,
+}
+
+# How often the shunt control is evaluated.
+SHUNT_TICK = timedelta(seconds=10)
 # How often control is re-evaluated and actuators are re-synchronised.
 TICK = timedelta(seconds=30)
 # The learned model is saved at least this often, also when the valve does not move.
@@ -58,6 +120,8 @@ SENSOR_GRACE = timedelta(minutes=10)
 # Readings outside this range (°C) are error codes, such as -127 and 85 from a
 # DS18B20, and not room temperatures.
 PLAUSIBLE_TEMPERATURES = (-40.0, 60.0)
+# The same for water. 85 may be an error code, but can also be real.
+PLAUSIBLE_WATER = (0.0, 110.0)
 # A heated room makes progress if it gets this much (°C) warmer within the warning
 # time. It is close enough to the target within the same distance.
 HEATING_PROGRESS = 0.5
@@ -74,4 +138,7 @@ SERVICE_CLOSE_VALVE = "close_valve"
 SERVICE_RESUME_AUTOMATIC = "resume_automatic"
 SERVICE_RESET_LEARNING = "reset_learning"
 ISSUE_INSUFFICIENT_HEAT = "insufficient_heat"
+ISSUE_MOTOR = "motor_not_stopping"
+ISSUE_OVERHEATED = "water_overheated"
+ISSUE_SCRIPT = "failsafe_script"
 ATTR_DURATION = "duration"

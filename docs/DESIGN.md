@@ -20,7 +20,13 @@
 | `valve.py` | Estimated valve position. No Home Assistant dependency. |
 | `controller.py` | Control rules, timers, actuator commands and storage for one zone. |
 | `climate.py`, `sensor.py`, `switch.py`, `button.py` | Entities that show and command the controller. |
-| `config_flow.py` | Setup and options. |
+| `mixing.py` | Heating curve, and control of the mixing valve. No Home Assistant dependency. |
+| `shunt_controller.py` | One mixing valve: sensors, flow, motor pulses, pump, faults and storage. |
+| `shelly_failsafe.py` | Installs the failsafe script on a Shelly and sends it signs of life. |
+| `shelly/shunt_failsafe.js` | The script itself. |
+| `number.py` | The heating curve as entities. |
+| `readings.py` | Reading of temperature sensors. |
+| `config_flow.py` | Setup and options, for a thermostat or a mixing valve. |
 
 The controller is evaluated when the temperature changes, on user commands, when a timed event is due and every 30 seconds. A sensor may cause five evaluations in a row and then one per 10 seconds.
 
@@ -81,6 +87,47 @@ An ordinary integral would grow while the room heats towards a raised target, an
 The rules for faulty sensors, actuators, clocks and stored data are listed in [SECURITY.md](../SECURITY.md#physical-safety). The limits are settings or constants in `const.py`.
 
 The warning for insufficient heat remembers the time and temperature when the heating started. If the room gets 0.5 °C warmer, both are renewed. The warning is shown when they are older than the warning time, and removed when there is progress, the room is within 0.5 °C of the target, there is no heat demand or the valve is controlled manually.
+
+## Mixing valve
+
+A mixing valve is a separate config entry, because it normally supplies several rooms. Each part works without the other.
+
+Two things come from the thermostats. Their `hvac_action` tells whether water flows, unless there are also rooms without a thermostat. The largest requested opening `d` gives a boost:
+
+```text
+boost -> max_boost * max(0, d - 0.8) / 0.2      with a time constant of 1 h
+```
+
+More heat lowers the requested opening, so the boost settles by itself between 80 and 100 %. It is never negative: a room that needs little heat closes its own valve, and must not make other rooms on the same water colder.
+
+The curve is described in the [README](../README.md#the-heating-curve). The desired indoor temperature is multiplied by `1 + slope`: the water must be warmer by the same amount, and the house also loses more heat.
+
+The motor can only be told to open or close for a time. The control waits until the water has settled after the last pulse, and then calculates
+
+```text
+step  = 0.5 * (target - water) / gain        at most 20 % of the travel
+pulse = step * running time                  1 to 30 seconds
+```
+
+`gain` is the temperature change for the full travel. It starts at 30 °C and is learned from every step of at least 2 %. Half of the calculated correction is made at a time, so that a wrong gain does not cause oscillation. Above the highest temperature, the whole correction is made and the pause is 15 seconds.
+
+The position is the sum of all pulses. At the ends, the motor runs 10 % too far to be sure that they are reached, which is harmless because the motor has limit switches. After a fault or a crash the position is unknown, and the valve is closed completely.
+
+Between the ends, the estimate drifts, because the motor loses a little time at each start. Therefore an estimated end is never trusted against the temperature: if the temperature is still wrong there, the motor goes on for 10 % of the running time every 5 minutes, or after every pause if the water is too hot. If that changes the temperature by at least 1 °C, the end was not reached, and the estimate is moved 30 % away from it.
+
+In a simulation of 20 days, a motor that lost 1 s at each opening and 0.2 s at each closing had water more than 2 °C wrong for 61 % of the time without this correction, and 0.2 % with it.
+
+Three openings in a row with less than a quarter of the expected effect mean that there is no hot water. The valve then waits for a rise of 1 °C, or 15 minutes for another attempt.
+
+In simulations with running times of 60 to 240 seconds, hot water of 45 to 70 °C and linear and quadratic valves, the water stays within 1 °C of the target after at most an hour. Full priority for the indoor sensor does not cause oscillation in any of the four simulated houses.
+
+### Failsafe script
+
+The script on the Shelly and Home Assistant must never control the motor at the same time. Home Assistant calls `beat(target, heating, fallback)` in the script once per minute. Without a call for 10 minutes, the script takes over. That is longer than a restart of Home Assistant.
+
+The script is built from `shunt_failsafe.js`: the settings are filled in, the comments are removed, and a fingerprint of the result is stored in `BUILD`. Home Assistant reads `BUILD` at start and only writes the script when it differs, at most every 30 minutes, to spare the flash memory.
+
+The script uses the same calculation as `mixing.py`, but more carefully: a fixed `gain` of 40 °C, pulses of at most 20 seconds and an accepted deviation of 0.7 °C. It does not estimate the position. The pulse length is given to the Shelly with the command, so that the Shelly itself ends the pulse.
 
 ## Storage
 

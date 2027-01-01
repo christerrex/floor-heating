@@ -3,6 +3,14 @@
   "config": {
     "step": {
       "user": {
+        "title": "Vad vill du lägga till?",
+        "description": "Lägg till en termostat för varje rum eller zon. Lägg till en shunt om Home Assistant ska styra vattentemperaturen.",
+        "menu_options": {
+          "thermostat": "Rumstermostat",
+          "shunt": "Shunt (blandningsventil)"
+        }
+      },
+      "thermostat": {
         "title": "Sensor och ventiler",
         "description": "Välj vad termostaten ska mäta och styra.",
         "data": {
@@ -57,18 +65,92 @@
           "comfort_max_excess": "Komfortcykler hoppas över när rummet är mer än så här mycket över målet.",
           "manual_minutes": "Hur länge knapparna Öppna ventil och Stäng ventil håller ventilen. Gångtiden tillkommer."
         }
+      },
+      "shunt": {
+        "title": "Sensorer och motor",
+        "description": "Välj motorns utgångar antingen som en cover-enhet eller som två reläer. Alla temperaturer anges i °C.",
+        "data": {
+          "name": "Namn",
+          "water_sensor": "Framledningssensor",
+          "outdoor_sensor": "Utetemperatursensor",
+          "motor_cover": "Motor som cover-enhet",
+          "open_relay": "Relä för öppning",
+          "close_relay": "Relä för stängning",
+          "indoor_sensor": "Innetemperatursensor (valfri)",
+          "thermostats": "Termostater som shunten försörjer (valfritt)",
+          "pump": "Cirkulationspump (valfri)",
+          "open_rooms": "Försörjer även rum utan termostat"
+        },
+        "data_description": {
+          "water_sensor": "Ska sitta efter shunten, på röret till golvet.",
+          "outdoor_sensor": "Bör sitta i skuggan.",
+          "motor_cover": "För en Shelly i cover-läge. Öppna ska ge varmare vatten. Lämna reläerna tomma.",
+          "open_relay": "Reläet som ger varmare vatten.",
+          "close_relay": "Reläet som ger kallare vatten.",
+          "indoor_sensor": "Justerar kurvan när huset är för kallt eller för varmt.",
+          "thermostats": "Används för att se när vatten flödar och för att höja vattentemperaturen lite när ett rum inte blir tillräckligt varmt.",
+          "pump": "Går när det finns värmebehov och stoppas om vattnet är farligt varmt.",
+          "open_rooms": "Aktivera om vatten kan flöda när alla termostater är stängda. Shunten justeras då hela tiden, och pumpen går så länge värme behövs."
+        }
+      },
+      "curve": {
+        "title": "Värmekurva",
+        "description": "Vattentemperatur = bastemperatur + lutning × (20 − utetemperatur), förskjuten av önskad innetemperatur och begränsad av min och max.",
+        "data": {
+          "indoor_target": "Önskad innetemperatur",
+          "curve_slope": "Lutning",
+          "curve_base": "Bastemperatur",
+          "min_water": "Lägsta vattentemperatur",
+          "max_water": "Högsta vattentemperatur",
+          "indoor_influence": "Innesensorns prioritet",
+          "outdoor_hours": "Utjämning av utetemperaturen",
+          "heating_limit": "Värmestopp",
+          "max_boost": "Högsta höjning för termostater"
+        },
+        "data_description": {
+          "indoor_target": "Förskjuter hela kurvan. 1 °C mer ger 1 °C + lutningen varmare vatten.",
+          "curve_slope": "Hur mycket varmare vattnet blir för varje °C kallare ute. 0,3 till 0,6 är vanligt för golvvärme.",
+          "curve_base": "Vattentemperatur vid 20 °C ute, med önskad innetemperatur 20 °C.",
+          "max_water": "Följ gränsen för ditt golv. Ett separat överhettningsskydd behövs ändå.",
+          "indoor_influence": "Vid 100 % ger ett rum som är 1 °C för kallt 5 °C varmare vatten. 0 använder bara kurvan.",
+          "outdoor_hours": "Huset reagerar långsamt, därför används ett glidande medelvärde. 0 använder aktuell temperatur.",
+          "heating_limit": "När utetemperaturens medelvärde är högre stängs shunten och pumpen stoppas.",
+          "max_boost": "En vald termostat som behöver ha ventilen öppen nästan hela tiden höjer vattentemperaturen med högst så här mycket. Termostater sänker den aldrig. 0 stänger av funktionen."
+        }
+      },
+      "motor": {
+        "title": "Motor och reglering",
+        "description": "Inställningar för 3-punktsmotorn.",
+        "data": {
+          "running_seconds": "Gångtid",
+          "settle_seconds": "Paus mellan justeringar",
+          "deadband": "Tillåten avvikelse",
+          "water_failsafe": "När framledningssensorn är otillgänglig",
+          "shelly_script": "Failsafe-skript på Shellyn"
+        },
+        "data_description": {
+          "running_seconds": "Tid från stängd till helt öppen. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. Kontrollera märkskylten.",
+          "settle_seconds": "Tid för vattentemperaturen att stabiliseras efter en rörelse. Öka den om temperaturen pendlar.",
+          "deadband": "Motorn står still inom detta avstånd från målet.",
+          "water_failsafe": "Gäller efter 2 minuter.",
+          "shelly_script": "Installerar ett skript på Shellyn som håller vattentemperaturen om Home Assistant är nere. Motorn och framledningssensorn måste sitta på samma Shelly."
+        }
       }
     },
     "error": {
       "no_valves": "Välj minst ett ställdon.",
-      "valve_in_use": "En annan golvvärmetermostat styr redan ett av ställdonen.",
+      "valve_in_use": "En annan termostat eller shunt styr redan ett av ställdonen.",
       "temperature_limits": "Den lägsta temperaturen måste vara lägre än den högsta, och måltemperaturen vid start måste ligga mellan dem.",
-      "own_entity": "Den här integrationens entiteter kan inte användas som sensor eller ställdon."
+      "own_entity": "Den här integrationens entiteter kan inte användas som sensor eller ställdon.",
+      "motor_outputs": "Välj antingen en cover-enhet eller båda reläerna.",
+      "same_actuator": "Samma ställdon är valt mer än en gång.",
+      "water_limits": "Den lägsta vattentemperaturen måste vara lägre än den högsta.",
+      "script_needs_shelly": "Failsafe-skriptet kräver att motorn och framledningssensorn sitter på samma Shelly."
     }
   },
   "options": {
     "step": {
-      "init": {
+      "thermostat": {
         "title": "Sensor och ventiler",
         "description": "Välj vad termostaten ska mäta och styra.",
         "data": {
@@ -122,13 +204,86 @@
           "comfort_max_excess": "Komfortcykler hoppas över när rummet är mer än så här mycket över målet.",
           "manual_minutes": "Hur länge knapparna Öppna ventil och Stäng ventil håller ventilen. Gångtiden tillkommer."
         }
+      },
+      "shunt": {
+        "title": "Sensorer och motor",
+        "description": "Välj motorns utgångar antingen som en cover-enhet eller som två reläer. Alla temperaturer anges i °C.",
+        "data": {
+          "water_sensor": "Framledningssensor",
+          "outdoor_sensor": "Utetemperatursensor",
+          "motor_cover": "Motor som cover-enhet",
+          "open_relay": "Relä för öppning",
+          "close_relay": "Relä för stängning",
+          "indoor_sensor": "Innetemperatursensor (valfri)",
+          "thermostats": "Termostater som shunten försörjer (valfritt)",
+          "pump": "Cirkulationspump (valfri)",
+          "open_rooms": "Försörjer även rum utan termostat"
+        },
+        "data_description": {
+          "water_sensor": "Ska sitta efter shunten, på röret till golvet.",
+          "outdoor_sensor": "Bör sitta i skuggan.",
+          "motor_cover": "För en Shelly i cover-läge. Öppna ska ge varmare vatten. Lämna reläerna tomma.",
+          "open_relay": "Reläet som ger varmare vatten.",
+          "close_relay": "Reläet som ger kallare vatten.",
+          "indoor_sensor": "Justerar kurvan när huset är för kallt eller för varmt.",
+          "thermostats": "Används för att se när vatten flödar och för att höja vattentemperaturen lite när ett rum inte blir tillräckligt varmt.",
+          "pump": "Går när det finns värmebehov och stoppas om vattnet är farligt varmt.",
+          "open_rooms": "Aktivera om vatten kan flöda när alla termostater är stängda. Shunten justeras då hela tiden, och pumpen går så länge värme behövs."
+        }
+      },
+      "curve": {
+        "title": "Värmekurva",
+        "description": "Vattentemperatur = bastemperatur + lutning × (20 − utetemperatur), förskjuten av önskad innetemperatur och begränsad av min och max.",
+        "data": {
+          "indoor_target": "Önskad innetemperatur",
+          "curve_slope": "Lutning",
+          "curve_base": "Bastemperatur",
+          "min_water": "Lägsta vattentemperatur",
+          "max_water": "Högsta vattentemperatur",
+          "indoor_influence": "Innesensorns prioritet",
+          "outdoor_hours": "Utjämning av utetemperaturen",
+          "heating_limit": "Värmestopp",
+          "max_boost": "Högsta höjning för termostater"
+        },
+        "data_description": {
+          "indoor_target": "Förskjuter hela kurvan. 1 °C mer ger 1 °C + lutningen varmare vatten.",
+          "curve_slope": "Hur mycket varmare vattnet blir för varje °C kallare ute. 0,3 till 0,6 är vanligt för golvvärme.",
+          "curve_base": "Vattentemperatur vid 20 °C ute, med önskad innetemperatur 20 °C.",
+          "max_water": "Följ gränsen för ditt golv. Ett separat överhettningsskydd behövs ändå.",
+          "indoor_influence": "Vid 100 % ger ett rum som är 1 °C för kallt 5 °C varmare vatten. 0 använder bara kurvan.",
+          "outdoor_hours": "Huset reagerar långsamt, därför används ett glidande medelvärde. 0 använder aktuell temperatur.",
+          "heating_limit": "När utetemperaturens medelvärde är högre stängs shunten och pumpen stoppas.",
+          "max_boost": "En vald termostat som behöver ha ventilen öppen nästan hela tiden höjer vattentemperaturen med högst så här mycket. Termostater sänker den aldrig. 0 stänger av funktionen."
+        }
+      },
+      "motor": {
+        "title": "Motor och reglering",
+        "description": "Inställningar för 3-punktsmotorn.",
+        "data": {
+          "running_seconds": "Gångtid",
+          "settle_seconds": "Paus mellan justeringar",
+          "deadband": "Tillåten avvikelse",
+          "water_failsafe": "När framledningssensorn är otillgänglig",
+          "shelly_script": "Failsafe-skript på Shellyn"
+        },
+        "data_description": {
+          "running_seconds": "Tid från stängd till helt öppen. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. Kontrollera märkskylten.",
+          "settle_seconds": "Tid för vattentemperaturen att stabiliseras efter en rörelse. Öka den om temperaturen pendlar.",
+          "deadband": "Motorn står still inom detta avstånd från målet.",
+          "water_failsafe": "Gäller efter 2 minuter.",
+          "shelly_script": "Installerar ett skript på Shellyn som håller vattentemperaturen om Home Assistant är nere. Motorn och framledningssensorn måste sitta på samma Shelly."
+        }
       }
     },
     "error": {
       "no_valves": "Välj minst ett ställdon.",
-      "valve_in_use": "En annan golvvärmetermostat styr redan ett av ställdonen.",
+      "valve_in_use": "En annan termostat eller shunt styr redan ett av ställdonen.",
       "temperature_limits": "Den lägsta temperaturen måste vara lägre än den högsta, och måltemperaturen vid start måste ligga mellan dem.",
-      "own_entity": "Den här integrationens entiteter kan inte användas som sensor eller ställdon."
+      "own_entity": "Den här integrationens entiteter kan inte användas som sensor eller ställdon.",
+      "motor_outputs": "Välj antingen en cover-enhet eller båda reläerna.",
+      "same_actuator": "Samma ställdon är valt mer än en gång.",
+      "water_limits": "Den lägsta vattentemperaturen måste vara lägre än den högsta.",
+      "script_needs_shelly": "Failsafe-skriptet kräver att motorn och framledningssensorn sitter på samma Shelly."
     }
   },
   "entity": {
@@ -144,6 +299,9 @@
       },
       "reset_learning": {
         "name": "Återställ inlärning"
+      },
+      "calibrate": {
+        "name": "Kalibrera shunt"
       }
     },
     "climate": {
@@ -214,6 +372,50 @@
       },
       "floor_time_constant": {
         "name": "Golvets tidskonstant"
+      },
+      "water_target": {
+        "name": "Önskad vattentemperatur"
+      },
+      "water_temperature": {
+        "name": "Vattentemperatur"
+      },
+      "shunt_position": {
+        "name": "Shuntläge"
+      },
+      "outdoor_average": {
+        "name": "Utjämnad utetemperatur"
+      },
+      "indoor_correction": {
+        "name": "Korrigering från innesensor"
+      },
+      "shunt_status": {
+        "name": "Shuntstatus",
+        "state": {
+          "off": "Av",
+          "no_heating_needed": "Ingen värme behövs",
+          "calibrating": "Kalibrerar",
+          "waiting_for_flow": "Väntar på flöde",
+          "regulating": "Reglerar",
+          "waiting_for_heat": "Väntar på varmvatten från värmekällan",
+          "too_hot": "För varmt",
+          "sensor_fault": "Sensorfel",
+          "motor_fault": "Motorfel"
+        }
+      },
+      "thermostat_boost": {
+        "name": "Höjning från termostater"
+      },
+      "shelly_failsafe": {
+        "name": "Failsafe på Shellyn",
+        "state": {
+          "no_contact": "Ingen kontakt",
+          "starting": "Startar",
+          "standby": "Beredskap",
+          "failsafe": "Styr shunten",
+          "too_hot": "För varmt, stänger",
+          "heating_off": "Värmen avstängd",
+          "sensor_fault": "Sensorfel"
+        }
       }
     },
     "switch": {
@@ -222,6 +424,20 @@
       },
       "adaptive_hysteresis": {
         "name": "Prediktiv styrning"
+      },
+      "heating": {
+        "name": "Värme"
+      }
+    },
+    "number": {
+      "indoor_target": {
+        "name": "Önskad innetemperatur"
+      },
+      "curve_slope": {
+        "name": "Kurvans lutning"
+      },
+      "curve_base": {
+        "name": "Kurvans bastemperatur"
       }
     }
   },
@@ -261,12 +477,30 @@
         "closed": "Ventilen stängd",
         "open": "Ventilen öppen"
       }
+    },
+    "water_failsafe": {
+      "options": {
+        "closed": "Stäng shunten",
+        "hold": "Behåll läget"
+      }
     }
   },
   "issues": {
     "insufficient_heat": {
       "title": "{name} blir inte varmt",
       "description": "Golvvärmen i {name} har värmt i {hours} timmar utan att rummet har blivit 0,5 °C varmare. När detta upptäcktes var rummet {temperature} °C och målet {target} °C.\n\nKontrollera att ställdonen verkligen öppnar ventilerna, att vatten flödar genom golvet och att framledningstemperaturen är tillräckligt hög. Rummet kan också förlora mer värme än golvet kan ge.\n\nMeddelandet försvinner när rummet blir varmare eller inte längre behöver värme."
+    },
+    "motor_not_stopping": {
+      "title": "{name}: shuntmotorn svarar inte",
+      "description": "Home Assistant kan inte stoppa motorn för {name}, eller så är utgångarna otillgängliga. Vattnet kan bli för varmt eller för kallt.\n\nKontrollera reläerna och deras nätverksanslutning. Stäng shunten för hand om vattnet är för varmt. Meddelandet försvinner när motorn svarar igen."
+    },
+    "water_overheated": {
+      "title": "{name}: vattnet är för varmt",
+      "description": "Vattnet är {water} °C trots att shunten {name} ska vara stängd. Gränsen är {maximum} °C.\n\nStäng varmvattnet för hand om golvet blir varmt. Kontrollera sedan att reläerna för öppning och stängning inte är förväxlade, att motorn vrider ventilen, att gångtiden stämmer och att ventilen inte läcker."
+    },
+    "failsafe_script": {
+      "title": "{name}: failsafe-skriptet fungerar inte",
+      "description": "Home Assistant har inte haft kontakt med failsafe-skriptet för {name} på ungefär 15 minuter. Shunten fungerar ändå, men den är inte skyddad om Home Assistant går ner.\n\nKontrollera att Shellyn är ansluten, att dess programvara är uppdaterad och att det finns plats för ett skript. Installationen försöks igen var 30:e minut."
     }
   }
 }

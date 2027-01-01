@@ -13,6 +13,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .controller import FloorHeatingConfigEntry, FloorHeatingController
 from .entity import FloorHeatingEntity
+from .shunt_controller import ShuntController
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -40,6 +41,15 @@ SWITCHES = (
     ),
 )
 
+SHUNT_SWITCHES = (
+    FloorHeatingSwitchDescription(
+        key="heating",
+        translation_key="heating",
+        is_on_fn=lambda controller: controller.enabled,
+        set_fn=ShuntController.set_enabled,
+    ),
+)
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -47,8 +57,12 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the switches."""
+    controller = entry.runtime_data
+    descriptions = (
+        SHUNT_SWITCHES if isinstance(controller, ShuntController) else SWITCHES
+    )
     async_add_entities(
-        FloorHeatingSwitch(entry.runtime_data, description) for description in SWITCHES
+        FloorHeatingSwitch(controller, description) for description in descriptions
     )
 
 

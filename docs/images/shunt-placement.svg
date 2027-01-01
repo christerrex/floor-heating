@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 304" width="820" height="304" role="img">
+<title>Placement of the supply sensor and the limit thermostat after the mixing valve</title>
+<style>text{font:13px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#191919}.t{font-size:17px;font-weight:600}.b{font-weight:600}.s{fill:#666666;font-size:12px}
+.bg{fill:#ffffff}.box{fill:#f4f4f4;stroke:#8a8a8a;stroke-width:1.5}.zone{fill:none;stroke:#c2c2c2;stroke-dasharray:6 4}.term{fill:#ffffff;stroke:#8a8a8a}
+.w{fill:none;stroke-width:3;stroke-linejoin:round}.L{stroke:#9a5b2e}.N{stroke:#257de0}.up{stroke:#e0402a}.dn{stroke:#191919}.lv{stroke:#008a17}.hot{stroke:#e0402a;stroke-width:6}.mix{stroke:#f2a600;stroke-width:6}.cold{stroke:#257de0;stroke-width:6}.ctl{stroke:#666666;stroke-width:1.5;stroke-dasharray:4 4}
+@media (prefers-color-scheme: dark){text{fill:#efefef}.s{fill:#9c9c9c}.bg{fill:#191919}.box{fill:#262626;stroke:#8a8a8a}.zone{stroke:#474747}.term{fill:#191919}.L{stroke:#c98a5a}.N{stroke:#338ced}.up,.hot{stroke:#eb6263}.dn{stroke:#efefef}.lv{stroke:#0aac23}.mix{stroke:#d28e05}.cold{stroke:#338ced}.ctl{stroke:#9c9c9c}}</style>
+<rect class="bg" width="820" height="304" rx="8"/>
+<text x="24" y="32" class="t" text-anchor="start">Where the sensors and the protection belong</text>
+<rect class="box" x="30" y="110" width="130" height="90" rx="6"/><text x="95.0" y="132" class="b" text-anchor="middle">Heat source</text><text x="95.0" y="149" class="s" text-anchor="middle">boiler or</text><text x="95.0" y="166" class="s" text-anchor="middle">heat pump</text>
+<path class="w hot" d="M160 130H282"/>
+<rect class="box" x="282" y="96" width="110" height="68" rx="6"/><text x="337.0" y="118" class="b" text-anchor="middle">Mixing valve</text><text x="337.0" y="135" class="s" text-anchor="middle">ESBE motor</text>
+<path class="w mix" d="M392 130H470"/>
+<rect class="box" x="470" y="96" width="90" height="68" rx="6"/><text x="515.0" y="118" class="b" text-anchor="middle">Pump</text>
+<path class="w mix" d="M560 130H690"/>
+<rect class="box" x="690" y="96" width="104" height="150" rx="6"/><text x="742.0" y="118" class="b" text-anchor="middle">Floor</text><text x="742.0" y="135" class="s" text-anchor="middle">manifold and</text><text x="742.0" y="152" class="s" text-anchor="middle">loops</text>
+<path class="w cold" d="M690 222H337"/>
+<path class="w cold" d="M337 222V164"/>
+<path class="w cold" d="M337 222H95V200"/>
+<circle class="bg" cx="600" cy="130" r="9"/><circle class="w ctl" cx="600" cy="130" r="9"/>
+<text x="600" y="82" class="b" text-anchor="middle">1 Supply sensor</text>
+<path class="w ctl" d="M600 88V121"/>
+<circle class="bg" cx="650" cy="130" r="9"/><circle class="w ctl" cx="650" cy="130" r="9"/>
+<path class="w ctl" d="M650 139V262H515V164"/>
+<text x="530" y="282" class="b" text-anchor="middle">2 Limit thermostat: stops the pump by itself, without Home Assistant</text>
+<text x="222" y="120" class="s" text-anchor="middle">hot</text>
+<text x="430" y="120" class="s" text-anchor="middle">mixed</text>
+<text x="600" y="214" class="s" text-anchor="middle">return</text>
+<text x="30" y="300" class="s" text-anchor="start"></text>
+</svg>

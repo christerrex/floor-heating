@@ -2,3 +2,5 @@
 # homeassistant/package_constraints.txt), or its fixtures fail to load.
 pytest-homeassistant-custom-component==0.13.375
 habluetooth==7.1.2
+# Runs the script for the Shelly in the tests.
+quickjs-ng==0.18.0.2

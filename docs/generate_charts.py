@@ -6,6 +6,7 @@ Run from the project folder: python -m docs.generate_charts
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+from custom_components.smart_floor_heating.mixing import HeatingCurve
 from custom_components.smart_floor_heating.predictor import PredictiveControl
 from custom_components.smart_floor_heating.valve import ValveTravel
 from tests.rooms import HOUR, ROOMS, Room, daily
@@ -26,6 +27,7 @@ text { font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #66666
 .target { stroke: #666666; stroke-width: 1.5; stroke-dasharray: 6 4; fill: none }
 .line { stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; fill: none }
 .s1 { stroke: #257de0 } .s2 { stroke: #f47230 }
+.o1 { stroke: #84b9f3 } .o2 { stroke: #257de0 } .o3 { stroke: #0f4a96 }
 .f1 { fill: #257de0 } .f2 { fill: #f47230 } .track { fill: #efefef }
 @media (prefers-color-scheme: dark) {
 text { fill: #9c9c9c } .title, .note { fill: #efefef }
@@ -33,6 +35,7 @@ text { fill: #9c9c9c } .title, .note { fill: #efefef }
 .grid { stroke: #303030 } .axis { stroke: #474747 }
 .leader, .target { stroke: #9c9c9c }
 .s1 { stroke: #338ced } .s2 { stroke: #e76624 }
+.o1 { stroke: #1757ac } .o2 { stroke: #338ced } .o3 { stroke: #b6d5f8 }
 .f1 { fill: #338ced } .f2 { fill: #e76624 } .track { fill: #303030 }
 }
 """
@@ -96,11 +99,12 @@ class Chart:
             self.text(x + 29, 79, name)
             x += 29 + 7 * len(name) + 24
         count = round((self.high - self.low) / temps_step(temps))
+        digits = 0 if temps_step(temps) >= 1 else 1
         for index in range(count + 1):
             temp = self.low + index * temps_step(temps)
             y = self.y(temp)
             self.items.append(f'<path class="grid" d="M{LEFT} {y:.1f}h{PLOT}"/>')
-            self.text(LEFT - 8, y + 4, f"{temp:.1f}", anchor="end")
+            self.text(LEFT - 8, y + 4, f"{temp:.{digits}f}", anchor="end")
         self.text(LEFT - 8, self.top - 10, "°C", anchor="end")
         for hour, label in hours:
             x = self.x(self.first + hour * HOUR)
@@ -169,6 +173,8 @@ class Chart:
 
 def temps_step(temps):
     """Return the distance between gridlines."""
+    if temps[1] - temps[0] > 10:
+        return 5
     return 0.5 if temps[1] - temps[0] > 1 else 0.1
 
 
@@ -177,9 +183,38 @@ def between(samples, first, last):
     return [sample for sample in samples if first <= sample[0] <= last]
 
 
+def draw_curve():
+    """Draw the heating curve for three slopes."""
+    chart = Chart(
+        "The heating curve",
+        "Base 25 °C, desired indoor temperature 20 °C, highest water temperature 40 °C",
+        [("line o3", "Slope 0.7"), ("line o2", "Slope 0.5"), ("line o1", "Slope 0.3")],
+        (0, 40 * HOUR),
+        (20, 45),
+        [(20 - outdoor, str(outdoor)) for outdoor in range(20, -21, -5)],
+        0,
+    )
+    limit = [(0, 40.0), (40 * HOUR, 40.0)]
+    chart.line(limit, 1, "target", 1)
+    chart.text(LEFT + 6, chart.y(40) - 7, "Highest water temperature, 40 °C")
+    for slope, style in ((0.3, "o1"), (0.5, "o2"), (0.7, "o3")):
+        curve = HeatingCurve(25, slope, 20, 40, 20)
+        points = [
+            ((20 - tenth / 10) * HOUR, curve.water(tenth / 10))
+            for tenth in range(200, -201, -1)
+        ]
+        chart.line(points, 1, f"line {style}", 1)
+    chart.save(
+        "heating-curve.svg",
+        "Outdoor temperature, °C",
+        "The colder it is outdoors, the warmer the water, up to the limit.",
+    )
+
+
 def main():
     """Draw all charts and print the numbers used in the text."""
     IMAGES.mkdir(exist_ok=True)
+    draw_curve()
     predictive, fixed = simulate(predictive=True), simulate(predictive=False)
     note = "Simulated standard floor, around 0 °C outdoors"
     room, forecast, goal = "line s1", "line s2", "target"

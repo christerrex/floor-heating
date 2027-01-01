@@ -14,6 +14,7 @@ The goal is a temperature that stays as even as possible at the target. The numb
 - **Keeps the floor from feeling cold**: opens the valve at intervals even when the room is warm enough.
 - **Knows the valve travel time**: you enter the time for full opening and full closing.
 - **Manual control**: open or close the valve for a set time, or until you resume automatic control.
+- **Mixing valve (shunt)**: optionally controls the water temperature with a heating curve, like a heat pump does. See [Mixing valve](#mixing-valve-shunt).
 
 Everything runs locally. The user interface is available in English, Swedish and Finnish.
 
@@ -32,7 +33,7 @@ Everything runs locally. The user interface is available in English, Swedish and
 
 **With HACS:** once the project is published on GitHub, add `https://github.com/christerrex/floor-heating` as a custom repository of the type *Integration*, install it and restart Home Assistant.
 
-Then go to **Settings → Devices & services → Add integration** and search for *Smart Floor Heating Thermostat*. Add it once for each heating zone.
+Then go to **Settings → Devices & services → Add integration** and search for *Smart Floor Heating Thermostat*. Choose *Room thermostat*, and add one for each heating zone. Choose *Mixing valve (shunt)* if Home Assistant should also control the water temperature.
 
 Home Assistant shows the icon of the integration if the version supports icons that are included in custom integrations. 2026.10 does, 2026.1 does not.
 
@@ -208,6 +209,118 @@ automation:
         data:
           duration: "00:45:00"
 ```
+
+## Mixing valve (shunt)
+
+The mixing valve mixes hot water with return water from the floor. Home Assistant calculates the right water temperature from the outdoor temperature, and turns the valve with a 3-point motor, such as the ESBE ARA600 series, through two relays.
+
+> [!WARNING]
+> Too hot water can damage a floor, and a relay can get stuck. **A separate overheating protection that stops the pump or the hot water without Home Assistant is required.** Read [Requirements for safe use](SECURITY.md#requirements-for-safe-use).
+
+### What you need
+
+- A temperature sensor on the supply pipe, *after* the mixing valve, for example a DS18B20 on a Shelly Plus Add-on.
+- An outdoor temperature sensor in the shade.
+- A 3-point motor and two relay outputs, for example a Shelly 2PM.
+- Optional: an indoor temperature sensor, and a circulation pump on a relay.
+
+### The heating curve
+
+![Water temperature as a function of the outdoor temperature for three slopes](docs/images/heating-curve.svg)
+
+```text
+water = base + slope × (20 − outdoor) + (1 + slope) × (desired indoor − 20) + indoor correction + boost
+```
+
+The result is kept between the lowest and the highest water temperature.
+
+| Outdoor | Water, with base 25 °C, slope 0.5, desired indoor 20 °C and highest 40 °C |
+| --- | --- |
+| 10 °C | 30 °C |
+| 0 °C | 35 °C |
+| −20 °C | 40 °C (the curve gives 45) |
+
+- **Desired indoor temperature** moves the whole curve, as on a heat pump. With the slope 0.5, one degree more gives 1.5 °C warmer water.
+- **Priority of the indoor sensor** decides how much a real indoor temperature may change the result. At 100 %, a house that is 1 °C too cold gets 5 °C warmer water. The change is never more than 5 °C.
+- **How to adjust it:** if the house is too cold only when it is cold outdoors, increase the slope. If it is too cold in mild weather, increase the base temperature. Change a little at a time and wait a day.
+
+### Rooms with and without thermostats
+
+All rooms get the same water, so a single room must not decide the temperature for the others:
+
+| Source | Can raise | Can lower |
+| --- | --- | --- |
+| Outdoor temperature (the curve) | Yes | Yes |
+| Desired indoor temperature | Yes | Yes |
+| Indoor sensor | Yes, by at most 5 °C | Yes, by at most 5 °C |
+| Thermostats | Yes, by at most 2 °C (adjustable) | **Never** |
+
+The thermostats raise the temperature only when it is needed: when the valve of a room has to be open more than 80 % of the time. The full boost is used at 100 %. It changes slowly, over some hours, and never goes above the highest water temperature. A thermostat takes part when it has finished its first 12 hours of learning. A restart does not start the learning over: at most half an hour is lost, and the time while Home Assistant is stopped does not count. The boost itself starts from 0 after a restart and builds up again within a few hours.
+
+Rooms without a thermostat get a little warmer during a boost. Choose the curve to suit them, and place the indoor sensor in one of those rooms. Use the thermostats for rooms that should be cooler than the curve gives.
+
+### Wiring and installation
+
+[docs/INSTALL-SHUNT.md](docs/INSTALL-SHUNT.md) shows step by step how to connect an ESBE ARA600 to a Shelly 2PM, with the temperature sensors on the Shelly Plus Add-on. It includes wiring diagrams, the settings of the Shelly and **tests to make before Home Assistant controls the valve**.
+
+### Settings of the mixing valve
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| Thermostats supplied by the mixing valve | | Used for the boost below, and to see when water flows if all rooms have a thermostat. |
+| Also supplies rooms without a thermostat | On | On: water always flows, so the valve is always adjusted and the pump runs as long as heating is needed. Off: **every** room has a selected thermostat. The valve is then only adjusted, and the pump only runs, while at least one of them heats. |
+| Circulation pump | | See above. It continues for 2 minutes after the heat demand has ended. |
+| Desired indoor temperature | 21 °C | Also a number entity. |
+| Slope | 0.5 | Also a number entity. 0.3 to 0.6 is common for floor heating. |
+| Base temperature | 25 °C | Also a number entity. |
+| Lowest / highest water temperature | 20 / 40 °C | Limits of the curve. |
+| Priority of the indoor sensor | 50 % | Only used with an indoor sensor. |
+| Largest boost for thermostats | 2 °C | See [Rooms with and without thermostats](#rooms-with-and-without-thermostats). 0 turns it off. |
+| Averaging of the outdoor temperature | 2 h | The house reacts slowly. A longer time suits a heavy house. |
+| Heating limit | 17 °C | Above this average outdoor temperature, the valve is closed and the pump stopped. Heating starts again 1 °C below. 40 °C turns it off. |
+| Running time | 120 s | From closed to fully open. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. |
+| Pause between adjustments | 60 s | Increase it if the water temperature swings. |
+| Accepted deviation | 0.5 °C | The motor stands still within this distance. |
+| Failsafe script on the Shelly | Off | Recommended with a Shelly. Home Assistant installs a script that keeps the water temperature if Home Assistant is down. See [Failsafe script](docs/SHELLY-SCRIPT.md). |
+| When the supply sensor is unavailable | Close | Close the valve, or keep its position. Applies after 2 minutes. |
+
+### How the valve is controlled
+
+1. At the first start, the valve is closed completely, so that its position is known. This takes a little longer than the running time.
+2. The needed movement is calculated from the temperature difference and turned into a motor pulse with the help of the running time.
+3. After the pause, the result is measured. The integration learns how much the temperature changes when the valve moves, and adjusts again.
+
+You do not need to check or synchronise the position regularly. The estimate drifts a little over time, because a motor loses some time at each start, but the *measured temperature* decides. If the temperature is wrong although the valve should be at an end, the motor continues a little, and the estimate is corrected. The position is found again automatically after a crash, a motor fault or when a relay has been used by someone else. Press **Calibrate mixing valve** only after you have turned the valve by hand; it closes the valve for a few minutes.
+
+If opening hardly helps, for example while a heat pump makes tap water, the valve waits instead of opening completely. Otherwise, very hot water would reach the floor when the heat returns.
+
+### Entities of the mixing valve
+
+| Entity | Description |
+| --- | --- |
+| Number: Desired indoor temperature, Curve slope, Curve base temperature | Changes the curve at once. |
+| Switch: Heating | Off closes the valve and stops the pump. |
+| Button: Calibrate mixing valve | Closes the valve to find its position. Use it after turning the valve by hand. |
+| Sensor: Mixing valve status | `regulating`, `waiting_for_flow`, `waiting_for_heat`, `calibrating`, `no_heating_needed`, `too_hot`, `sensor_fault`, `motor_fault` or `off`. |
+| Sensor: Target water temperature, Water temperature | Wanted and measured temperature. |
+| Sensor: Mixing valve position | Estimated from the running time, not measured. |
+| Sensor: Failsafe on the Shelly | Only with the failsafe script: `standby`, `failsafe`, `too_hot`, `heating_off`, `sensor_fault`, `starting` or `no_contact`. |
+| Sensor: Average outdoor temperature, Indoor correction, Boost from thermostats | What the calculation uses. |
+
+### If something fails
+
+| Event | What happens |
+| --- | --- |
+| The outdoor sensor is unavailable | The last average is used. 0 °C is used if none is known. |
+| The indoor sensor is unavailable | Only the curve is used. |
+| The supply sensor is unavailable or frozen | The valve closes, or keeps its position. |
+| More than 2 °C too hot | The valve is closed completely. At 5 °C the pump is stopped, if it is selected. |
+| Still too hot with a closed valve | An error appears under **Settings → Repairs** after 10 minutes. |
+| The relays do not respond | An error appears under **Settings → Repairs**. |
+| Home Assistant stops or the integration is reloaded | The motor is stopped and the position is remembered. After a crash, the position is found again. |
+| Home Assistant is down for a long time | The valve stays where it is. With the [failsafe script](docs/SHELLY-SCRIPT.md), the Shelly keeps the last water temperature. |
+
+If the circulation pump stands still all summer, run it for a moment now and then so that it does not seize. The integration does not do this.
 
 ## Good to know
 

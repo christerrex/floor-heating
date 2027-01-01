@@ -250,6 +250,9 @@ async def test_unresponsive_actuator_is_not_flooded(zone, hass, caplog):
 async def test_own_switch_cannot_be_used_as_valve(zone, hass):
     await zone.setup()
     flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    await hass.config_entries.flow.async_configure(
+        flow["flow_id"], {"next_step_id": "thermostat"}
+    )
     result = await hass.config_entries.flow.async_configure(
         flow["flow_id"],
         {

@@ -12,6 +12,9 @@
       },
       "reset_learning": {
         "default": "mdi:restart"
+      },
+      "calibrate": {
+        "default": "mdi:tune"
       }
     },
     "climate": {
@@ -46,6 +49,24 @@
       },
       "balance": {
         "default": "mdi:scale-balance"
+      },
+      "shunt_status": {
+        "default": "mdi:valve"
+      },
+      "water_target": {
+        "default": "mdi:thermometer-water"
+      },
+      "water_temperature": {
+        "default": "mdi:thermometer-water"
+      },
+      "shunt_position": {
+        "default": "mdi:valve"
+      },
+      "outdoor_average": {
+        "default": "mdi:home-thermometer-outline"
+      },
+      "shelly_failsafe": {
+        "default": "mdi:shield-check"
       }
     },
     "switch": {
@@ -54,6 +75,23 @@
       },
       "adaptive_hysteresis": {
         "default": "mdi:brain"
+      },
+      "heating": {
+        "default": "mdi:radiator",
+        "state": {
+          "off": "mdi:radiator-off"
+        }
+      }
+    },
+    "number": {
+      "indoor_target": {
+        "default": "mdi:home-thermometer"
+      },
+      "curve_slope": {
+        "default": "mdi:chart-line"
+      },
+      "curve_base": {
+        "default": "mdi:thermometer-water"
       }
     }
   },
