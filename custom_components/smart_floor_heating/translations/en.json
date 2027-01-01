@@ -59,13 +59,15 @@
           "comfort_interval_minutes": "Longest time closed",
           "comfort_open_minutes": "Time fully open",
           "comfort_max_excess": "Largest excess temperature",
-          "manual_minutes": "Duration of the manual buttons"
+          "manual_minutes": "Duration of the manual buttons",
+          "surplus_heat": "Give away surplus heat in summer"
         },
         "data_description": {
           "comfort_interval_minutes": "When the valve has been closed this long, a comfort cycle opens it.",
           "comfort_open_minutes": "How long a comfort cycle keeps the valve fully open. The opening time is added.",
           "comfort_max_excess": "Comfort cycles are skipped when the room is more than this above the target.",
-          "manual_minutes": "How long the Open valve and Close valve buttons hold the valve. The travel time is added."
+          "manual_minutes": "How long the Open valve and Close valve buttons hold the valve. The travel time is added.",
+          "surplus_heat": "Keeps the valve open while the room is at least 1 °C too warm and the mixing valve gives no heat, so that the circulating water can carry heat to cooler rooms. Needs a mixing valve in this integration where this thermostat is selected, and a pump that always runs."
         }
       },
       "shunt": {
@@ -202,13 +204,15 @@
           "comfort_interval_minutes": "Longest time closed",
           "comfort_open_minutes": "Time fully open",
           "comfort_max_excess": "Largest excess temperature",
-          "manual_minutes": "Duration of the manual buttons"
+          "manual_minutes": "Duration of the manual buttons",
+          "surplus_heat": "Give away surplus heat in summer"
         },
         "data_description": {
           "comfort_interval_minutes": "When the valve has been closed this long, a comfort cycle opens it.",
           "comfort_open_minutes": "How long a comfort cycle keeps the valve fully open. The opening time is added.",
           "comfort_max_excess": "Comfort cycles are skipped when the room is more than this above the target.",
-          "manual_minutes": "How long the Open valve and Close valve buttons hold the valve. The travel time is added."
+          "manual_minutes": "How long the Open valve and Close valve buttons hold the valve. The travel time is added.",
+          "surplus_heat": "Keeps the valve open while the room is at least 1 °C too warm and the mixing valve gives no heat, so that the circulating water can carry heat to cooler rooms. Needs a mixing valve in this integration where this thermostat is selected, and a pump that always runs."
         }
       },
       "shunt": {
@@ -326,7 +330,8 @@
               "heat_demand": "Heat demand",
               "comfort_cycle": "Floor comfort cycle",
               "satisfied": "Target reached",
-              "exercise": "Exercising so that it does not seize"
+              "exercise": "Exercising so that it does not seize",
+              "surplus_heat": "Gives away surplus heat"
             }
           },
           "manual_until": {

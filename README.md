@@ -73,6 +73,7 @@ The travel times are normally in the actuator's data sheet. Thermal actuators of
 | Longest time closed | 240 min | A comfort cycle opens the valve when it has been closed this long. |
 | Time fully open | 20 min | Length of a comfort cycle. The opening time is added. |
 | Largest excess temperature | 0.5 °C | No comfort cycle runs when the room is more than this above the target. |
+| Give away surplus heat in summer | Off | Lets circulating water carry heat to cooler rooms. See [Give away surplus heat in summer](#give-away-surplus-heat-in-summer). |
 | Duration of the manual buttons | 30 min | How long the buttons hold the valve. The travel time is added. |
 
 ## The floor comfort cycle
@@ -174,7 +175,7 @@ The climate entity also has these attributes:
 
 | Attribute | Description |
 | --- | --- |
-| `control_reason` | Why the valve is where it is: `heat_demand`, `satisfied`, `comfort_cycle`, `exercise`, `manual_open`, `manual_close`, `off`, `waiting_for_sensor` or `sensor_fault`. |
+| `control_reason` | Why the valve is where it is: `heat_demand`, `satisfied`, `comfort_cycle`, `surplus_heat`, `exercise`, `manual_open`, `manual_close`, `off`, `waiting_for_sensor` or `sensor_fault`. |
 | `control_method` | `hysteresis` or `predictive`. |
 | `manual_until`, `comfort_cycle_until` | When the current manual command or comfort cycle ends. |
 
@@ -334,10 +335,36 @@ If someone else switches a selected pump, it is set back within about a minute.
 Some systems also circulate the water in summer, for example to move surplus heat from a warm upper floor to a cool basement. **Leave the pump setting empty** in such a system, otherwise the pump stops at the heating limit. Then:
 
 - Above the heating limit, the mixing valve is closed. The water circulates between the floors without new heat.
-- **Floor valves with a thermostat close in warm rooms.** No heat is then collected there. Rooms that should give away heat must have open valves: leave them without a thermostat, or hold the valve open in summer with the action `smart_floor_heating.open_valve` without a duration. End it with `smart_floor_heating.resume_automatic` in the autumn, before the heating starts.
+- Floor valves with a thermostat close in warm rooms, so no heat is collected there. Turn on **Give away surplus heat in summer** for the thermostats in rooms with surplus heat, see below.
 - A thermostat in the cool room works as usual: it opens the valve when the room needs heat.
 - The weekly exercise of the mixing valve opens it about 20 % for up to half a minute, and then closes it. With a running pump, a little hot water enters the floor if the heat source is warm. Set the exercise interval of the mixing valve to 0 to avoid it.
 - The integration cannot stop the pump if the water gets too hot. The separate limit thermostat must do that.
+
+#### Give away surplus heat in summer
+
+With this setting, a warm room keeps its valve open when the mixing valve gives no heat. The circulating water then carries heat from that room to cooler rooms.
+
+You need:
+
+1. a mixing valve in this integration, with the thermostat selected under *Thermostats supplied by the mixing valve*,
+2. a pump that always runs, and therefore an **empty** pump setting, and
+3. the setting **Give away surplus heat in summer** turned on in the thermostat of each warm room. It is off by default.
+
+| Condition | Value |
+| --- | --- |
+| Starts when the room is | At least 1 °C above its target |
+| Stops when the room is | Less than 0.5 °C above its target, so the room never gets too cold |
+| The mixing valve | Is closed, because of the heating limit or because **Heating** is off |
+| The circulating water | At most 2 °C warmer than the room (3 °C once started) |
+| The thermostat | Must be in the mode *heat*, also in summer. When it is off, the valve stays closed. |
+
+The valve closes by itself when the heating starts, and also if the mixing valve has not been heard for 5 minutes. You do not need to remember anything in autumn. `control_reason` shows `surplus_heat` meanwhile.
+
+The target of the warm room decides how much heat it gives away. A lower target in summer gives more heat to the other rooms. A thermostat in a cool room needs no setting: it opens its valve when the room is below its target.
+
+In a simulated house with a sunny upper floor and a cool basement, the basement was 20.5 °C instead of 14.9 °C after three days, and the upper floor 22.1 °C instead of 27.8 °C. The simulation is simplified, so your house will give other numbers.
+
+While the mixing valve gives no heat, its thermostats do not learn and do not warn about insufficient heat. Otherwise, a cool room would learn that its floor gives no heat.
 
 ### If something fails
 
@@ -388,7 +415,7 @@ See [SECURITY.md](SECURITY.md) for the assessment of safety, security, modules a
 | The heating stops for a while although the room is cold, and `control_reason` is `sensor_fault` | The sensor is unavailable or silent. If it only reports changes, increase the *Frozen sensor timeout*. |
 | The valve moves very often | That is how the temperature is kept even. Increase the minimum cycle time if the actuator is noisy or its relay wears out. |
 | The valve is open although the room is warm | See `control_reason`. It is probably a comfort cycle or manual control. |
-| Learning progress does not increase | The thermostat must be on, and the sensor and all actuators must be available. Learning also pauses when the room is more than 0.5 °C too warm. |
+| Learning progress does not increase | The thermostat must be on, and the sensor and all actuators must be available. Learning also pauses when the room is more than 0.5 °C too warm, and while the mixing valve gives no heat. |
 | The valve works backwards | Change *Normally open actuators*. |
 
 For a detailed log:

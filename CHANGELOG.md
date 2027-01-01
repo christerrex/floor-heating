@@ -4,6 +4,15 @@ The versions follow [semantic versioning](https://semver.org/). Before 1.0, a ne
 
 ## Unreleased
 
+### Added
+
+- *Give away surplus heat in summer*: a warm room keeps its valve open while the mixing valve gives no heat, so that circulating water carries heat to cooler rooms. Off by default. Needs a mixing valve (beta) and a pump that always runs.
+
+### Fixed
+
+- Thermostats on a mixing valve learned a wrong model, and warned about insufficient heat, when they asked for heat while the mixing valve was closed for the summer.
+- The boost from thermostats built up in summer, when it has no effect.
+
 ### Changed
 
 - Documentation: how the circulation pump is controlled, and how to use a system where the pump always runs.

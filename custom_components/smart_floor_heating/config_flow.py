@@ -55,6 +55,7 @@ from .const import (
     CONF_SENSOR_TIMEOUT_HOURS,
     CONF_SETTLE_SECONDS,
     CONF_SHELLY_SCRIPT,
+    CONF_SURPLUS,
     CONF_TEMPERATURE_SENSOR,
     CONF_THERMOSTATS,
     CONF_TYPE,
@@ -141,6 +142,7 @@ COMFORT_SCHEMA = _schema(
         CONF_COMFORT_OPEN_MINUTES: _number(1, 480, 1, "min"),
         CONF_COMFORT_MAX_EXCESS: _number(0, 5, 0.1, CELSIUS),
         CONF_MANUAL_MINUTES: _number(1, 1440, 1, "min"),
+        CONF_SURPLUS: selector.BooleanSelector(),
     }
 )
 

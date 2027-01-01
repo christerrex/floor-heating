@@ -59,13 +59,15 @@
           "comfort_interval_minutes": "Längsta tid stängd",
           "comfort_open_minutes": "Tid helt öppen",
           "comfort_max_excess": "Högsta övertemperatur",
-          "manual_minutes": "Varaktighet för de manuella knapparna"
+          "manual_minutes": "Varaktighet för de manuella knapparna",
+          "surplus_heat": "Ge bort överskottsvärme på sommaren"
         },
         "data_description": {
           "comfort_interval_minutes": "När ventilen har varit stängd så här länge öppnas den av en komfortcykel.",
           "comfort_open_minutes": "Hur länge en komfortcykel håller ventilen helt öppen. Öppningstiden tillkommer.",
           "comfort_max_excess": "Komfortcykler hoppas över när rummet är mer än så här mycket över målet.",
-          "manual_minutes": "Hur länge knapparna Öppna ventil och Stäng ventil håller ventilen. Gångtiden tillkommer."
+          "manual_minutes": "Hur länge knapparna Öppna ventil och Stäng ventil håller ventilen. Gångtiden tillkommer.",
+          "surplus_heat": "Håller ventilen öppen när rummet är minst 1 °C för varmt och shunten inte ger någon värme, så att det cirkulerande vattnet kan föra värme till svalare rum. Kräver en shunt i den här integrationen där termostaten är vald, och en pump som alltid går."
         }
       },
       "shunt": {
@@ -202,13 +204,15 @@
           "comfort_interval_minutes": "Längsta tid stängd",
           "comfort_open_minutes": "Tid helt öppen",
           "comfort_max_excess": "Högsta övertemperatur",
-          "manual_minutes": "Varaktighet för de manuella knapparna"
+          "manual_minutes": "Varaktighet för de manuella knapparna",
+          "surplus_heat": "Ge bort överskottsvärme på sommaren"
         },
         "data_description": {
           "comfort_interval_minutes": "När ventilen har varit stängd så här länge öppnas den av en komfortcykel.",
           "comfort_open_minutes": "Hur länge en komfortcykel håller ventilen helt öppen. Öppningstiden tillkommer.",
           "comfort_max_excess": "Komfortcykler hoppas över när rummet är mer än så här mycket över målet.",
-          "manual_minutes": "Hur länge knapparna Öppna ventil och Stäng ventil håller ventilen. Gångtiden tillkommer."
+          "manual_minutes": "Hur länge knapparna Öppna ventil och Stäng ventil håller ventilen. Gångtiden tillkommer.",
+          "surplus_heat": "Håller ventilen öppen när rummet är minst 1 °C för varmt och shunten inte ger någon värme, så att det cirkulerande vattnet kan föra värme till svalare rum. Kräver en shunt i den här integrationen där termostaten är vald, och en pump som alltid går."
         }
       },
       "shunt": {
@@ -326,7 +330,8 @@
               "heat_demand": "Värmebehov",
               "comfort_cycle": "Komfortcykel för golvet",
               "satisfied": "Inget värmebehov",
-              "exercise": "Motionskörs för att inte kärva"
+              "exercise": "Motionskörs för att inte kärva",
+              "surplus_heat": "Ger bort överskottsvärme"
             }
           },
           "manual_until": {

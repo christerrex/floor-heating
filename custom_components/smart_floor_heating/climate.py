@@ -25,7 +25,7 @@ from .const import (
     SERVICE_RESET_LEARNING,
     SERVICE_RESUME_AUTOMATIC,
 )
-from .controller import FloorHeatingConfigEntry, FloorHeatingController
+from .controller import FloorHeatingConfigEntry, FloorHeatingController, Reason
 from .entity import FloorHeatingEntity
 
 
@@ -92,6 +92,8 @@ class FloorHeatingClimate(FloorHeatingEntity, ClimateEntity):
     @property
     def hvac_action(self) -> HVACAction:
         """Return what the thermostat is doing."""
+        if self.controller.reason is Reason.SURPLUS_HEAT:
+            return HVACAction.IDLE  # The valve is open, but the room gives away heat
         if self.controller.valve_open:
             return HVACAction.HEATING
         if self.controller.hvac_mode == HVACMode.OFF:

@@ -43,6 +43,7 @@ CONF_FAILSAFE_MODE = "failsafe_mode"
 CONF_SENSOR_TIMEOUT_HOURS = "sensor_timeout_hours"
 CONF_HEATING_WARNING_HOURS = "heating_warning_hours"
 CONF_EXERCISE_DAYS = "exercise_days"
+CONF_SURPLUS = "surplus_heat"
 
 FAILSAFE_CLOSED = "closed"
 FAILSAFE_OPEN = "open"
@@ -63,6 +64,7 @@ DEFAULTS = {
     CONF_FAILSAFE_MODE: FAILSAFE_CLOSED,
     CONF_SENSOR_TIMEOUT_HOURS: 6,
     CONF_HEATING_WARNING_HOURS: 48,
+    CONF_SURPLUS: False,
     CONF_EXERCISE_DAYS: 7,
 }
 
@@ -110,6 +112,17 @@ SHUNT_DEFAULTS = {
     CONF_SHELLY_SCRIPT: False,
     CONF_EXERCISE_DAYS: 7,
 }
+
+# A room gives away heat when it is this much (°C) above its target, and stops closer
+# to the target, so that it never gets too cold.
+SURPLUS_START = 1.0
+SURPLUS_STOP = 0.5
+# The circulating water may be this much (°C) warmer than the room. Warmer water would
+# heat the room instead. The second value applies once the room gives away heat.
+SURPLUS_WATER_START = 2.0
+SURPLUS_WATER_STOP = 3.0
+# What a shunt has told its thermostats is forgotten after this time.
+SUPPLY_VALID = timedelta(minutes=5)
 
 # A valve or pump that is exercised stays in the other position this long.
 EXERCISE_TIME = timedelta(minutes=1)

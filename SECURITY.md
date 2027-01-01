@@ -28,6 +28,7 @@ Assessment of version 0.7.0, made in January 2027 with Home Assistant 2026.10.4 
 | Power cut, or Home Assistant crashes | At most the last 30 minutes of learning are lost. The settings are kept. |
 | Stored data damaged | The thermostat starts with the initial settings and the log warns. |
 | Thermostat removed | Its valves are closed. |
+| Surplus heat in summer | An open valve would heat a warm room without a limit if the heating started. It is therefore only kept open while the mixing valve reports, at most 5 minutes ago, that it is closed, and the water is not much warmer than the room. |
 | Weekly exercise | Opens a resting floor valve for a few minutes. The pump and the mixing valve are exercised one at a time, only with a closed mixing valve and water below the highest temperature. |
 
 ### Mixing valve

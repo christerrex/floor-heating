@@ -52,6 +52,7 @@ from .const import (
     CONF_MIN_TEMP,
     CONF_OPENING_SECONDS,
     CONF_SENSOR_TIMEOUT_HOURS,
+    CONF_SURPLUS,
     CONF_TEMPERATURE_SENSOR,
     CONF_VALVES,
     DEFAULTS,
@@ -67,6 +68,11 @@ from .const import (
     SENSOR_BURST,
     SENSOR_GRACE,
     SENSOR_INTERVAL,
+    SUPPLY_VALID,
+    SURPLUS_START,
+    SURPLUS_STOP,
+    SURPLUS_WATER_START,
+    SURPLUS_WATER_STOP,
     TICK,
 )
 from .predictor import PredictiveControl
@@ -92,7 +98,19 @@ class Reason(StrEnum):
     SENSOR_FAULT = "sensor_fault"
     HEAT_DEMAND = "heat_demand"
     COMFORT_CYCLE = "comfort_cycle"
+    SURPLUS_HEAT = "surplus_heat"
     SATISFIED = "satisfied"
+
+
+@dataclass
+class Supply:
+    """What the shunt of this zone has told about its water."""
+
+    received: datetime
+    heated: bool
+    # Water that circulates without being heated, and its temperature
+    circulating: bool
+    water: float | None
 
 
 @dataclass
@@ -178,6 +196,11 @@ class FloorHeatingController:
 
         now = dt_util.utcnow()
         self._demand = False
+        self._gives_surplus: bool = options[CONF_SURPLUS]
+        self._surplus = False
+        self._supply: Supply | None = None
+        # Since when an open valve gives heat.
+        self._heated_since = now - timedelta(days=365)
         self._evaluated = now
         self._actuators_ok = True
         self._valve_changed = now
@@ -363,6 +386,9 @@ class FloorHeatingController:
             self.comfort_until += correction
         if self._exercise_until:
             self._exercise_until += correction
+        if self._supply:
+            self._supply.received += correction
+        self._heated_since += correction
         if self._heating_since:
             since, temp = self._heating_since
             self._heating_since = (since + correction, temp)
@@ -417,6 +443,23 @@ class FloorHeatingController:
         """Use predictive control, or the initial hysteresis only."""
         self.control.enabled = enabled
         self._changed()
+
+    @callback
+    def set_supply(
+        self, *, heated: bool, circulating: bool, water: float | None
+    ) -> None:
+        """Receive what the shunt knows about the water; it repeats this often."""
+        now = dt_util.utcnow()
+        before = self._supply
+        if heated and before and not before.heated:
+            self._heated_since = now
+        self._supply = Supply(now, heated, circulating, water)
+        if (
+            before is None
+            or before.heated != heated
+            or before.circulating != circulating
+        ):
+            self._evaluate()
 
     @callback
     def reset_learning(self) -> None:
@@ -507,7 +550,9 @@ class FloorHeatingController:
         if (
             self._sensor_timeout
             and self.valve_open
+            and self._heated(now)
             and now - self._valve_changed >= self._sensor_timeout
+            and now - self._heated_since >= self._sensor_timeout
             and now - state.last_reported >= self._sensor_timeout
         ):
             _LOGGER.warning(
@@ -543,6 +588,7 @@ class FloorHeatingController:
 
         self._update_demand(now, force)
         self._update_comfort(now)
+        self._update_surplus(now)
         self._update_exercise(now)
         is_open, self.reason = self._decide(sensor_fault)
 
@@ -555,16 +601,41 @@ class FloorHeatingController:
         for listener in list(self._listeners):
             listener()
 
+    def _heated(self, now: datetime) -> bool:
+        """Return whether an open valve heats the floor, as far as is known."""
+        supply = self._supply
+        return supply is None or supply.heated or now - supply.received > SUPPLY_VALID
+
+    def _update_surplus(self, now: datetime) -> None:
+        """Decide whether the room gives away heat to rooms on the same water."""
+        supply = self._supply
+        self._surplus = (
+            self._gives_surplus
+            and self.hvac_mode == HVACMode.HEAT
+            and not self._demand
+            and self.temperature is not None
+            and supply is not None
+            and not self._heated(now)
+            and supply.circulating
+            and supply.water is not None
+            and supply.water - self.temperature
+            <= (SURPLUS_WATER_STOP if self._surplus else SURPLUS_WATER_START)
+            and self.temperature - self.target
+            >= (SURPLUS_STOP if self._surplus else SURPLUS_START)
+        )
+
     def _follow_room(self, now: datetime) -> None:
         """Update the model with what happened since the last evaluation."""
         middle = (self._evaluated.timestamp() + now.timestamp()) / 2
         self._evaluated = now
+        heated = self._heated(now)
         self.control.advance(
             now.timestamp(),
-            self._travel.position(middle),
+            # Water that is not heated does not warm the floor.
+            self._travel.position(middle) if heated else 0.0,
             self.temperature if self._sensor_lost is None else None,
             target=self.target,
-            learn=self.hvac_mode != HVACMode.OFF and self._actuators_ok,
+            learn=heated and self.hvac_mode != HVACMode.OFF and self._actuators_ok,
         )
 
     def _update_demand(self, now: datetime, force: bool) -> None:
@@ -586,6 +657,7 @@ class FloorHeatingController:
         if (
             not self._heating_warning
             or not self._demand
+            or not self._heated(now)
             or self.override
             or (
                 self.temperature is not None
@@ -679,6 +751,8 @@ class FloorHeatingController:
             return self.valve_open, Reason.WAITING_FOR_SENSOR
         if self._demand:
             return True, Reason.HEAT_DEMAND
+        if self._surplus:
+            return True, Reason.SURPLUS_HEAT
         if self.comfort_until:
             return True, Reason.COMFORT_CYCLE
         return False, Reason.SATISFIED

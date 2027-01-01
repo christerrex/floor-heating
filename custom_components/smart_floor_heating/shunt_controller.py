@@ -162,6 +162,7 @@ class ShuntController:
         self._open_rooms: bool = options[CONF_OPEN_ROOMS]
         self._max_boost: float = options[CONF_MAX_BOOST]
         self.boost = 0.0
+        self._circulating = False
         self._failsafe_closed = options[CONF_WATER_FAILSAFE] == FAILSAFE_CLOSED
         self._outdoor_hours: float = options[CONF_OUTDOOR_HOURS]
         self._heating_limit: float = options[CONF_HEATING_LIMIT]
@@ -378,6 +379,7 @@ class ShuntController:
         self._control_pump(now)
         if pulse and not self._pulse and now - self._pulse_ended >= PULSE_PAUSE:
             self._start_pulse(pulse)
+        self._inform_thermostats()
         for listener in list(self._listeners):
             listener()
 
@@ -424,14 +426,10 @@ class ShuntController:
         elif self.outdoor <= self._heating_limit - LIMIT_HYSTERESIS:
             self._heating_season = True
 
-    def _update_boost(self, hours: float) -> None:
-        """Raise the water temperature for a room that cannot get warm enough.
-
-        A room that needs little heat never lowers it, because the same water also
-        supplies other rooms.
-        """
+    def _linked_thermostats(self) -> list[FloorHeatingController]:
+        """Return the selected thermostats of this integration that are loaded."""
         registry = er.async_get(self.hass)
-        need = 0.0
+        result = []
         for entity_id in self._thermostats:
             entity = registry.async_get(entity_id)
             entry = entity and self.hass.config_entries.async_get_entry(
@@ -441,9 +439,51 @@ class ShuntController:
                 continue
             thermostat = getattr(entry, "runtime_data", None)
             if isinstance(thermostat, FloorHeatingController):
-                need = max(need, thermostat.requested_opening or 0.0)
+                result.append(thermostat)
+        return result
+
+    @property
+    def _heats(self) -> bool:
+        """Return whether the water is heated, or soon will be."""
+        return self.status not in (
+            ShuntStatus.OFF,
+            ShuntStatus.NO_HEATING_NEEDED,
+            ShuntStatus.EXERCISE,
+        )
+
+    def _update_boost(self, hours: float) -> None:
+        """Raise the water temperature for a room that cannot get warm enough.
+
+        A room that needs little heat never lowers it, because the same water also
+        supplies other rooms.
+        """
+        need = max(
+            (item.requested_opening or 0.0 for item in self._linked_thermostats()),
+            default=0.0,
+        )
+        if not self._heats:
+            need = 0.0  # Warmer water is no help before the heating starts
         wanted = self._max_boost * max(0.0, need - BOOST_START) / (1 - BOOST_START)
         self.boost += (1 - math.exp(-hours / BOOST_HOURS)) * (wanted - self.boost)
+
+    def _inform_thermostats(self) -> None:
+        """Tell the thermostats whether the water is heated, and if it circulates.
+
+        Circulation without heat is only possible with a pump that always runs,
+        which means one that is not controlled here.
+        """
+        heated = self._heats
+        self._circulating = (
+            not heated
+            and self._pump is None
+            and self.water is not None
+            # The short weekly exercise does not end it.
+            and (self.control.closed or self._circulating)
+        )
+        for thermostat in self._linked_thermostats():
+            thermostat.set_supply(
+                heated=heated, circulating=self._circulating, water=self.water
+            )
 
     def _update_flow(self, now: float) -> bool:
         """Return whether water flows, so that the sensor shows the mixed water."""

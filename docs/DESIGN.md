@@ -40,8 +40,9 @@ The first matching rule decides the valve position:
 4. The temperature has been unavailable for 10 minutes: the failsafe mode, closed (default) or open.
 5. No temperature has been received yet: unchanged.
 6. There is heat demand: open.
-7. A comfort cycle is active: open.
-8. Otherwise: closed.
+7. The room gives away surplus heat: open.
+8. A comfort cycle is active: open.
+9. Otherwise: closed.
 
 Heat demand can only move the valve when the valve has been in its position for the travel time plus the minimum cycle time. User commands skip that wait.
 
@@ -121,6 +122,18 @@ In a simulation of 20 days, a motor that lost 1 s at each opening and 0.2 s at e
 Three openings in a row with less than a quarter of the expected effect mean that there is no hot water. The valve then waits for a rise of 1 °C, or 15 minutes for another attempt.
 
 In simulations with running times of 60 to 240 seconds, hot water of 45 to 70 °C and linear and quadratic valves, the water stays within 1 °C of the target after at most an hour. Full priority for the indoor sensor does not cause oscillation in any of the four simulated houses.
+
+### Unheated water
+
+Every 10 seconds, the mixing valve tells its thermostats whether the water is heated, whether it circulates without heat, and its temperature (`set_supply`). Circulation without heat is assumed only when the valve is surely closed and no pump is selected, because a selected pump stops in summer.
+
+For a thermostat with unheated water:
+
+- the model counts the valve as closed, and does not learn. Otherwise `gain` would fall towards zero during the summer,
+- the warning for insufficient heat and the frozen sensor check are off, and
+- the room may give away surplus heat.
+
+The information expires after 5 minutes. A thermostat that hears nothing assumes that the water is hot, which is the safe assumption for an open valve.
 
 ### Exercise
 

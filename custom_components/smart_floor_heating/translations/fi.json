@@ -59,13 +59,15 @@
           "comfort_interval_minutes": "Pisin aika suljettuna",
           "comfort_open_minutes": "Aika kokonaan auki",
           "comfort_max_excess": "Suurin ylilämpö",
-          "manual_minutes": "Käsiohjauspainikkeiden kesto"
+          "manual_minutes": "Käsiohjauspainikkeiden kesto",
+          "surplus_heat": "Luovuta ylimääräinen lämpö kesällä"
         },
         "data_description": {
           "comfort_interval_minutes": "Kun venttiili on ollut kiinni näin kauan, mukavuusjakso avaa sen.",
           "comfort_open_minutes": "Kuinka kauan mukavuusjakso pitää venttiilin kokonaan auki. Avautumisaika lisätään tähän.",
           "comfort_max_excess": "Mukavuusjaksot ohitetaan, kun huone on tätä enemmän tavoitetta lämpimämpi.",
-          "manual_minutes": "Kuinka kauan painikkeet Avaa venttiili ja Sulje venttiili pitävät venttiiliä asennossaan. Venttiilin liikeaika lisätään tähän."
+          "manual_minutes": "Kuinka kauan painikkeet Avaa venttiili ja Sulje venttiili pitävät venttiiliä asennossaan. Venttiilin liikeaika lisätään tähän.",
+          "surplus_heat": "Pitää venttiilin auki, kun huone on vähintään 1 °C liian lämmin eikä sekoitusventtiili anna lämpöä, jotta kiertävä vesi voi viedä lämpöä viileämpiin huoneisiin. Vaatii tässä integraatiossa sekoitusventtiilin, johon tämä termostaatti on valittu, ja pumpun, joka käy aina."
         }
       },
       "shunt": {
@@ -202,13 +204,15 @@
           "comfort_interval_minutes": "Pisin aika suljettuna",
           "comfort_open_minutes": "Aika kokonaan auki",
           "comfort_max_excess": "Suurin ylilämpö",
-          "manual_minutes": "Käsiohjauspainikkeiden kesto"
+          "manual_minutes": "Käsiohjauspainikkeiden kesto",
+          "surplus_heat": "Luovuta ylimääräinen lämpö kesällä"
         },
         "data_description": {
           "comfort_interval_minutes": "Kun venttiili on ollut kiinni näin kauan, mukavuusjakso avaa sen.",
           "comfort_open_minutes": "Kuinka kauan mukavuusjakso pitää venttiilin kokonaan auki. Avautumisaika lisätään tähän.",
           "comfort_max_excess": "Mukavuusjaksot ohitetaan, kun huone on tätä enemmän tavoitetta lämpimämpi.",
-          "manual_minutes": "Kuinka kauan painikkeet Avaa venttiili ja Sulje venttiili pitävät venttiiliä asennossaan. Venttiilin liikeaika lisätään tähän."
+          "manual_minutes": "Kuinka kauan painikkeet Avaa venttiili ja Sulje venttiili pitävät venttiiliä asennossaan. Venttiilin liikeaika lisätään tähän.",
+          "surplus_heat": "Pitää venttiilin auki, kun huone on vähintään 1 °C liian lämmin eikä sekoitusventtiili anna lämpöä, jotta kiertävä vesi voi viedä lämpöä viileämpiin huoneisiin. Vaatii tässä integraatiossa sekoitusventtiilin, johon tämä termostaatti on valittu, ja pumpun, joka käy aina."
         }
       },
       "shunt": {
@@ -326,7 +330,8 @@
               "heat_demand": "Lämmöntarve",
               "comfort_cycle": "Lattian mukavuusjakso",
               "satisfied": "Ei lämmöntarvetta",
-              "exercise": "Liikutellaan juuttumisen estämiseksi"
+              "exercise": "Liikutellaan juuttumisen estämiseksi",
+              "surplus_heat": "Luovuttaa ylimääräistä lämpöä"
             }
           },
           "manual_until": {

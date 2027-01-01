@@ -295,6 +295,12 @@ async def test_thermostats_only_raise_the_temperature(plant, hass, freezer):
     assert await target_with(0.9) == pytest.approx(curve + 1, abs=0.1)
     assert await target_with(1.0) == pytest.approx(curve + 2, abs=0.1)
     assert plant.state("boost_from_thermostats") == "2.0"
+    # Not in summer, when no water is heated.
+    plant.set(OUTDOOR, 30.0)
+    assert await target_with(1.0, hours=12) == 21.5
+    assert plant.state("boost_from_thermostats") == "0.0"
+    plant.set(OUTDOOR, 10.0)
+    assert await target_with(1.0, hours=24) == pytest.approx(curve + 2, abs=0.1)
     # It goes away slowly, and not below the curve.
     assert curve < await target_with(0.0, hours=1) < curve + 1
     assert await target_with(0.0) == curve
