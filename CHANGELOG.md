@@ -2,6 +2,12 @@
 
 The versions follow [semantic versioning](https://semver.org/). Before 1.0, a new minor version can change how the thermostat behaves.
 
+## Unreleased
+
+### Changed
+
+- Documentation: how the circulation pump is controlled, and how to use a system where the pump always runs.
+
 ## 0.7.0 (2027-01-01)
 
 **The mixing valve control is a beta version.** The tests on a real Shelly and a real mixing valve are not finished. The room thermostats do not depend on it.

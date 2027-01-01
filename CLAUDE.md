@@ -22,7 +22,7 @@ What the user has asked for, in order of priority:
 4. Comfort cycles open the valve at intervals, so that the floor is not cold in a warm room.
 5. Manual opening and closing for a time. Adjustable time for full opening and closing.
 6. Failsafe mode, open or closed, when the temperature is unavailable.
-7. Mixing valve (shunt) with a heating curve. The user has an **ESBE ARA600 3-point motor on a Shelly 2PM** (two relays), and **only the supply sensor** (DS18B20) on a **Shelly Plus Add-on**. The outdoor sensor comes from elsewhere, so the script on the Shelly does not know the outdoor temperature. Pump and indoor sensor are optional. It **also supplies rooms without thermostats**: thermostats may only *raise* the water temperature, by a couple of degrees, and never lower it. The indoor sensor may do both.
+7. Mixing valve (shunt) with a heating curve. The user has an **ESBE ARA600 3-point motor on a Shelly 2PM** (two relays), and **only the supply sensor** (DS18B20) on a **Shelly Plus Add-on**. The outdoor sensor comes from elsewhere, so the script on the Shelly does not know the outdoor temperature. Pump and indoor sensor are optional. It **also supplies rooms without thermostats**: thermostats may only *raise* the water temperature, by a couple of degrees, and never lower it. The indoor sensor may do both. The user's **circulation pump always runs, also in summer**, to move surplus heat from the upper floor to the basement, and is not controlled by Home Assistant.
 8. No safety risks, crashes or waste of resources in Home Assistant.
 
 ## Files
@@ -60,7 +60,7 @@ What the user has asked for, in order of priority:
 | Fault handling, modules or load | `SECURITY.md` |
 | GitHub workflow | "Automatic checks" in `SECURITY.md` |
 | Supported Home Assistant version | `hacs.json`, `README.md`, `SECURITY.md`, `requirements_test.txt`, `scripts/check.sh` |
-| Every change that is delivered | `CHANGELOG.md`: what changed since the last version, and what the user must do when updating. Version in `manifest.json`, here and in `SECURITY.md`; "Status" below. When the user asks for a commit of a new version, tag it `vX.Y.Z`. |
+| Every change that is delivered | `CHANGELOG.md` (under *Unreleased* until there is a new version): what changed since the last version, and what the user must do when updating. Version in `manifest.json`, here and in `SECURITY.md`; "Status" below. When the user asks for a commit of a new version, tag it `vX.Y.Z`. HACS only shows version numbers if there is also a *release* on GitHub: remind the user. |
 
 ## Commands
 

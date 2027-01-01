@@ -273,7 +273,7 @@ Rooms without a thermostat get a little warmer during a boost. Choose the curve 
 | --- | --- | --- |
 | Thermostats supplied by the mixing valve | | Used for the boost below, and to see when water flows if all rooms have a thermostat. |
 | Also supplies rooms without a thermostat | On | On: water always flows, so the valve is always adjusted and the pump runs as long as heating is needed. Off: **every** room has a selected thermostat. The valve is then only adjusted, and the pump only runs, while at least one of them heats. |
-| Circulation pump | | See above. It continues for 2 minutes after the heat demand has ended. |
+| Circulation pump | | Optional, see [The circulation pump](#the-circulation-pump). Leave it empty if the pump always runs or is controlled by something else. |
 | Desired indoor temperature | 21 °C | Also a number entity. |
 | Slope | 0.5 | Also a number entity. 0.3 to 0.6 is common for floor heating. |
 | Base temperature | 25 °C | Also a number entity. |
@@ -311,6 +311,33 @@ If opening hardly helps, for example while a heat pump makes tap water, the valv
 | Sensor: Mixing valve position | Estimated from the running time, not measured. |
 | Sensor: Failsafe on the Shelly | Only with the failsafe script: `standby`, `failsafe`, `too_hot`, `heating_off`, `sensor_fault`, `starting` or `no_contact`. |
 | Sensor: Average outdoor temperature, Indoor correction, Boost from thermostats | What the calculation uses. |
+
+### The circulation pump
+
+The integration only controls the pump if you select it in the settings. It needs a relay of its own.
+
+| Situation | A selected pump |
+| --- | --- |
+| Heating season, and *Also supplies rooms without a thermostat* is on | Runs all the time |
+| Heating season, and that setting is off | Runs while a selected thermostat heats, and 2 minutes longer |
+| The average outdoor temperature reaches the heating limit | Stops, and starts again 1 °C below the limit |
+| **Heating** is turned off | Stops within 2 minutes |
+| The water is more than 5 °C above the highest temperature | Stops at once, and starts again when the water is down at the highest temperature |
+| It has stood still for a week and no heat is needed | Runs for 1 minute |
+| The supply sensor is unavailable | Is not affected, and cannot be stopped because of hot water |
+| Home Assistant is down | Stays on or off as it was. The failsafe script does not control it. |
+
+If someone else switches a selected pump, it is set back within about a minute.
+
+#### A pump that always runs
+
+Some systems also circulate the water in summer, for example to move surplus heat from a warm upper floor to a cool basement. **Leave the pump setting empty** in such a system, otherwise the pump stops at the heating limit. Then:
+
+- Above the heating limit, the mixing valve is closed. The water circulates between the floors without new heat.
+- **Floor valves with a thermostat close in warm rooms.** No heat is then collected there. Rooms that should give away heat must have open valves: leave them without a thermostat, or hold the valve open in summer with the action `smart_floor_heating.open_valve` without a duration. End it with `smart_floor_heating.resume_automatic` in the autumn, before the heating starts.
+- A thermostat in the cool room works as usual: it opens the valve when the room needs heat.
+- The weekly exercise of the mixing valve opens it about 20 % for up to half a minute, and then closes it. With a running pump, a little hot water enters the floor if the heat source is warm. Set the exercise interval of the mixing valve to 0 to avoid it.
+- The integration cannot stop the pump if the water gets too hot. The separate limit thermostat must do that.
 
 ### If something fails
 
