@@ -174,6 +174,61 @@ async def test_summer(plant):
     assert (plant.shunt.position, plant.is_on(PUMP)) == (0, False)
 
 
+async def skip(plant, **delta):
+    """Let days pass without moving anything."""
+    plant.freezer.tick(timedelta(**delta))
+    async_fire_time_changed(plant.hass)
+    await plant.hass.async_block_till_done()
+
+
+async def test_exercise_in_summer(plant, hass):
+    """The pump and the valve run once a week, and never together."""
+    await plant.setup(outdoor=25.0, pump=PUMP)
+    await plant.run(200)
+    assert plant.status == "no_heating_needed"
+    await skip(plant, days=6, hours=23)
+    await plant.run(30)
+    assert not plant.is_on(PUMP)
+    # A restart does not start the week over.
+    assert await hass.config_entries.async_reload(plant.entry.entry_id)
+    await skip(plant, hours=1)
+    pump = opening = highest = 0
+    for _ in range(600):
+        await plant.run(1)
+        pump += plant.is_on(PUMP)
+        opening += plant.is_on(OPEN)
+        highest = max(highest, plant.shunt.position)
+        assert not (plant.is_on(PUMP) and plant.is_on(OPEN))
+    assert 50 <= pump <= 80
+    assert 20 <= opening <= 30
+    assert 0.15 < highest < 0.25
+    assert plant.shunt.position == 0
+    assert plant.status == "no_heating_needed"
+    # Once is enough.
+    await skip(plant, days=6)
+    await plant.run(60)
+    assert not plant.is_on(PUMP) and not plant.is_on(OPEN)
+
+
+async def test_no_exercise_with_hot_water_or_when_turned_off(plant):
+    await plant.setup(outdoor=25.0, pump=PUMP)
+    plant.shunt.returned = plant.shunt.water = 50.0
+    await plant.run(200)
+    await skip(plant, days=8)
+    await plant.run(120)
+    assert not plant.is_on(PUMP)
+    assert plant.shunt.position == 0
+
+
+async def test_exercise_of_the_shunt_can_be_turned_off(plant):
+    await plant.setup(outdoor=25.0, pump=PUMP, exercise_days=0)
+    await plant.run(200)
+    await skip(plant, days=60)
+    await plant.run(120)
+    assert not plant.is_on(PUMP)
+    assert plant.shunt.position == 0
+
+
 async def test_waits_for_flow(plant):
     """Without flow the sensor cools down, and must not make the valve open."""
     plant.set(ROOM, "heat", hvac_action="idle")

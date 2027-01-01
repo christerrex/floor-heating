@@ -26,6 +26,7 @@ Assessment of version 0.7.0, made in January 2027 with Home Assistant 2026.10.4 
 | Power cut, or Home Assistant crashes | At most the last 30 minutes of learning are lost. The settings are kept. |
 | Stored data damaged | The thermostat starts with the initial settings and the log warns. |
 | Thermostat removed | Its valves are closed. |
+| Weekly exercise | Opens a resting floor valve for a few minutes. The pump and the mixing valve are exercised one at a time, only with a closed mixing valve and water below the highest temperature. |
 
 ### Mixing valve
 
@@ -139,7 +140,11 @@ A sensor that reports many times per second is limited to one calculation per 10
 3. Keep `requirements` empty if possible. Every new module needs a reason and an entry in this document.
 4. Update this assessment, at least once a year.
 
-These steps do not run by themselves yet. A GitHub Actions workflow that also runs every week would detect incompatible Home Assistant versions early.
+### Automatic checks
+
+GitHub Actions runs step 1 after every push and pull request. Every Monday it also runs the tests with the **newest** Home Assistant version, to detect incompatible changes early. GitHub sends an e-mail when something fails. It stops scheduled runs when a public repository has had no activity for 60 days; turn them on again on the **Actions** tab.
+
+The workflow can only read the repository, uses no secrets, and the actions from others are locked to exact versions. The validator of Home Assistant is the exception: it should be the latest one.
 
 ## Reporting a problem
 

@@ -61,6 +61,7 @@ All settings can be changed later with **Configure**. What has been learned is k
 | Initial hysteresis | 0.3 °C | Accepted deviation on *each side* of the target during the first hours, and when predictive control is turned off. |
 | Failsafe mode | Valve closed | Valve position when the room temperature has been unavailable for 10 minutes: *Valve closed* or *Valve open*. |
 | Frozen sensor timeout | 6 h | The sensor counts as unavailable when it has not reported anything for this long while the valve has been open. 0 turns it off. |
+| Valve exercise interval | 7 days | A valve that has not moved for this long is moved to the other position for a few minutes, so that it does not seize. 0 turns it off. |
 | Insufficient heat warning | 48 h | Shows a repair issue when the room needs heat but has not become 0.5 °C warmer in this time. 0 turns it off. |
 
 The travel times are normally in the actuator's data sheet. Thermal actuators often need 3 to 5 minutes.
@@ -173,7 +174,7 @@ The climate entity also has these attributes:
 
 | Attribute | Description |
 | --- | --- |
-| `control_reason` | Why the valve is where it is: `heat_demand`, `satisfied`, `comfort_cycle`, `manual_open`, `manual_close`, `off`, `waiting_for_sensor` or `sensor_fault`. |
+| `control_reason` | Why the valve is where it is: `heat_demand`, `satisfied`, `comfort_cycle`, `exercise`, `manual_open`, `manual_close`, `off`, `waiting_for_sensor` or `sensor_fault`. |
 | `control_method` | `hysteresis` or `predictive`. |
 | `manual_until`, `comfort_cycle_until` | When the current manual command or comfort cycle ends. |
 
@@ -281,6 +282,7 @@ Rooms without a thermostat get a little warmer during a boost. Choose the curve 
 | Running time | 120 s | From closed to fully open. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. |
 | Pause between adjustments | 60 s | Increase it if the water temperature swings. |
 | Accepted deviation | 0.5 °C | The motor stands still within this distance. |
+| Valve and pump exercise interval | 7 days | See [Exercise](#exercise-of-valves-and-pump). 0 turns it off. |
 | Failsafe script on the Shelly | Off | Recommended with a Shelly. Home Assistant installs a script that keeps the water temperature if Home Assistant is down. See [Failsafe script](docs/SHELLY-SCRIPT.md). |
 | When the supply sensor is unavailable | Close | Close the valve, or keep its position. Applies after 2 minutes. |
 
@@ -301,7 +303,7 @@ If opening hardly helps, for example while a heat pump makes tap water, the valv
 | Number: Desired indoor temperature, Curve slope, Curve base temperature | Changes the curve at once. |
 | Switch: Heating | Off closes the valve and stops the pump. |
 | Button: Calibrate mixing valve | Closes the valve to find its position. Use it after turning the valve by hand. |
-| Sensor: Mixing valve status | `regulating`, `waiting_for_flow`, `waiting_for_heat`, `calibrating`, `no_heating_needed`, `too_hot`, `sensor_fault`, `motor_fault` or `off`. |
+| Sensor: Mixing valve status | `regulating`, `waiting_for_flow`, `waiting_for_heat`, `calibrating`, `no_heating_needed`, `exercise`, `too_hot`, `sensor_fault`, `motor_fault` or `off`. |
 | Sensor: Target water temperature, Water temperature | Wanted and measured temperature. |
 | Sensor: Mixing valve position | Estimated from the running time, not measured. |
 | Sensor: Failsafe on the Shelly | Only with the failsafe script: `standby`, `failsafe`, `too_hot`, `heating_off`, `sensor_fault`, `starting` or `no_contact`. |
@@ -320,7 +322,19 @@ If opening hardly helps, for example while a heat pump makes tap water, the valv
 | Home Assistant stops or the integration is reloaded | The motor is stopped and the position is remembered. After a crash, the position is found again. |
 | Home Assistant is down for a long time | The valve stays where it is. With the [failsafe script](docs/SHELLY-SCRIPT.md), the Shelly keeps the last water temperature. |
 
-If the circulation pump stands still all summer, run it for a moment now and then so that it does not seize. The integration does not do this.
+## Exercise of valves and pump
+
+Valves and pumps that stand still all summer can seize. Once a week, the integration moves what has not been used:
+
+| What | How | When |
+| --- | --- | --- |
+| Floor valve of a thermostat | Opens fully for 1 minute, or closes if it has been open all week. The travel time is added. | Also when the thermostat is off, but not during manual control |
+| Circulation pump of a mixing valve | Runs for 1 minute | When no heat is needed. Only if the pump is selected in the settings. |
+| Mixing valve | Opens about 20 % and closes again | When no heat is needed, after the pump has stopped |
+
+Normal use counts as exercise, so nothing extra happens in winter. The week continues over a restart. The mixing valve and the pump are not exercised while the water is above its highest temperature. `control_reason` and **Mixing valve status** show `exercise` meanwhile.
+
+If the heat source is warm in summer, a little warm water can enter the floor while a floor valve is open.
 
 ## Good to know
 

@@ -40,6 +40,7 @@ from .const import (
     CONF_COMFORT_INTERVAL_MINUTES,
     CONF_COMFORT_MAX_EXCESS,
     CONF_COMFORT_OPEN_MINUTES,
+    CONF_EXERCISE_DAYS,
     CONF_FAILSAFE_MODE,
     CONF_HEATING_WARNING_HOURS,
     CONF_INITIAL_HYSTERESIS,
@@ -55,6 +56,7 @@ from .const import (
     CONF_VALVES,
     DEFAULTS,
     DOMAIN,
+    EXERCISE_TIME,
     FAILSAFE_OPEN,
     HEATING_PROGRESS,
     ISSUE_INSUFFICIENT_HEAT,
@@ -83,6 +85,7 @@ class Reason(StrEnum):
     """Why the valve is where it is."""
 
     OFF = "off"
+    EXERCISE = "exercise"
     MANUAL_OPEN = "manual_open"
     MANUAL_CLOSE = "manual_close"
     WAITING_FOR_SENSOR = "waiting_for_sensor"
@@ -157,6 +160,7 @@ class FloorHeatingController:
         self._failsafe_open = options[CONF_FAILSAFE_MODE] == FAILSAFE_OPEN
         self._sensor_timeout = timedelta(hours=options[CONF_SENSOR_TIMEOUT_HOURS])
         self._heating_warning = timedelta(hours=options[CONF_HEATING_WARNING_HOURS])
+        self._exercise_interval = timedelta(days=options[CONF_EXERCISE_DAYS])
         self.manual_duration = timedelta(minutes=options[CONF_MANUAL_MINUTES])
 
         self.hvac_mode = HVACMode.HEAT
@@ -187,6 +191,8 @@ class FloorHeatingController:
         # Start and temperature of heating that has not made progress since.
         self._heating_since: tuple[datetime, float] | None = None
         self._issue = False
+        self._exercise_until: datetime | None = None
+        self._exercise_open = False
         # Per actuator that does not follow: failed commands, ticks to wait.
         self._retries: dict[str, tuple[int, int]] = {}
         self._travel = self._new_travel()
@@ -355,6 +361,8 @@ class FloorHeatingController:
         self._travel.shift(correction.total_seconds())
         if self.comfort_until:
             self.comfort_until += correction
+        if self._exercise_until:
+            self._exercise_until += correction
         if self._heating_since:
             since, temp = self._heating_since
             self._heating_since = (since + correction, temp)
@@ -535,6 +543,7 @@ class FloorHeatingController:
 
         self._update_demand(now, force)
         self._update_comfort(now)
+        self._update_exercise(now)
         is_open, self.reason = self._decide(sensor_fault)
 
         if changed := is_open != self.valve_open:
@@ -640,12 +649,28 @@ class FloorHeatingController:
         ):
             self.comfort_until = now + self._opening + self._comfort_open
 
+    def _update_exercise(self, now: datetime) -> None:
+        """Move a valve that has stood still for long, so that it does not seize."""
+        if self._exercise_until is not None:
+            if self.override or now >= self._exercise_until:
+                self._exercise_until = None
+        elif (
+            self._exercise_interval
+            and not self.override
+            and now - self._valve_changed >= self._exercise_interval
+        ):
+            self._exercise_open = not self.valve_open
+            travel = self._opening if self._exercise_open else self._closing
+            self._exercise_until = now + travel + EXERCISE_TIME
+
     def _decide(self, sensor_fault: bool) -> tuple[bool, Reason]:
         """Return the wanted valve position; the first matching rule wins."""
         if self.override:
             if self.override.is_open:
                 return True, Reason.MANUAL_OPEN
             return False, Reason.MANUAL_CLOSE
+        if self._exercise_until:
+            return self._exercise_open, Reason.EXERCISE
         if self.hvac_mode == HVACMode.OFF:
             return False, Reason.OFF
         if sensor_fault:
@@ -726,6 +751,7 @@ class FloorHeatingController:
         deadlines = [
             dt_util.utc_from_timestamp(self._travel.done_at),
             self.comfort_until,
+            self._exercise_until,
             self.override.until if self.override else None,
         ]
         if upcoming := [when for when in deadlines if when and when > now]:

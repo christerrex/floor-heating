@@ -7,7 +7,7 @@ can neither lengthen a motor pulse nor lock the valve.
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import StrEnum
 import logging
 import math
@@ -29,12 +29,14 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_CLOSE_RELAY,
     CONF_CURVE_BASE,
     CONF_CURVE_SLOPE,
     CONF_DEADBAND,
+    CONF_EXERCISE_DAYS,
     CONF_HEATING_LIMIT,
     CONF_INDOOR_INFLUENCE,
     CONF_INDOOR_SENSOR,
@@ -55,6 +57,7 @@ from .const import (
     CONF_WATER_FAILSAFE,
     CONF_WATER_SENSOR,
     DOMAIN,
+    EXERCISE_TIME,
     FAILSAFE_CLOSED,
     ISSUE_MOTOR,
     ISSUE_OVERHEATED,
@@ -65,7 +68,7 @@ from .const import (
     SHUNT_TICK,
 )
 from .controller import FloorHeatingController
-from .mixing import HeatingCurve, MixingControl
+from .mixing import MAX_PULSE, HeatingCurve, MixingControl
 from .readings import read_temperature
 from .shelly_failsafe import BEAT_SECONDS, FAILURES_BEFORE_ISSUE, ShellyFailsafe
 
@@ -110,6 +113,9 @@ STATE_DELAY = 5
 BOOST_START = 0.8
 # ... and the boost changes slowly, with this time constant in hours.
 BOOST_HOURS = 1.0
+# Part of the travel that a resting valve is opened to keep it from seizing. Little
+# enough to let through almost no hot water before it is closed again.
+EXERCISE_TRAVEL = 0.2
 # Time between commands to a pump that does not follow.
 PUMP_RETRY = 60
 
@@ -119,6 +125,7 @@ class ShuntStatus(StrEnum):
 
     OFF = "off"
     NO_HEATING_NEEDED = "no_heating_needed"
+    EXERCISE = "exercise"
     CALIBRATING = "calibrating"
     WAITING_FOR_FLOW = "waiting_for_flow"
     REGULATING = "regulating"
@@ -178,6 +185,13 @@ class ShuntController:
         self.failsafe = ShellyFailsafe(hass, options)
         self._beat_at = -math.inf
         self._beating = False
+        self._running: float = options[CONF_RUNNING_SECONDS]
+
+        # When the valve and the pump last ran. Weeks may pass and Home Assistant may
+        # be restarted, so the real time is used here.
+        self._exercise_interval = timedelta(days=options[CONF_EXERCISE_DAYS])
+        self._valve_ran = self._pump_ran = dt_util.utcnow()
+        self._pump_exercise_until: float | None = None
 
         now = time.monotonic()
         self.enabled = True
@@ -261,6 +275,8 @@ class ShuntController:
             "enabled": self.enabled,
             "outdoor": self.outdoor,
             "script": self._script_installed,
+            "valve_ran": self._valve_ran.isoformat(),
+            "pump_ran": self._pump_ran.isoformat(),
             "control": self.control.as_dict(),
         }
 
@@ -272,6 +288,14 @@ class ShuntController:
                 if not low <= outdoor <= high:
                     raise ValueError("Impossible outdoor temperature")
             enabled = bool(data["enabled"])
+            now = dt_util.utcnow()
+            # A time in the future means that the clock has been set back.
+            ran = [
+                min(dt_util.as_utc(datetime.fromisoformat(data[key])), now)
+                if key in data
+                else now
+                for key in ("valve_ran", "pump_ran")
+            ]
             self.control.restore(data["control"], trust_position=bool(data["clean"]))
         except (AttributeError, KeyError, TypeError, ValueError) as err:
             _LOGGER.warning(
@@ -282,6 +306,7 @@ class ShuntController:
             return
         self.outdoor = outdoor
         self.enabled = enabled
+        self._valve_ran, self._pump_ran = ran
         self._script_installed = bool(data.get("script"))
 
     def _save(self) -> None:
@@ -349,6 +374,7 @@ class ShuntController:
         self._read_sensors(now)
         flowing = self._update_flow(now)
         self.status, pulse = self._decide(now, flowing)
+        pulse = self._exercise(now, pulse)
         self._control_pump(now)
         if pulse and not self._pulse and now - self._pulse_ended >= PULSE_PAUSE:
             self._start_pulse(pulse)
@@ -491,6 +517,54 @@ class ShuntController:
         if control.starved:
             return ShuntStatus.WAITING_FOR_HEAT, pulse
         return ShuntStatus.REGULATING, pulse
+
+    def _exercise(self, now: float, pulse: float) -> float:
+        """Run a pump and a valve that have stood still for long, one at a time.
+
+        Only when no heat is wanted and the valve is closed; otherwise they move
+        anyway. After the opening pulse, the normal control closes the valve again.
+        """
+        today = dt_util.utcnow()
+        # The clock may have been set back.
+        self._valve_ran = min(self._valve_ran, today)
+        self._pump_ran = min(self._pump_ran, today)
+        if (
+            self._pump
+            and (state := self.hass.states.get(self._pump))
+            and state.state == STATE_ON
+        ):
+            self._pump_ran = today
+
+        resting = self.status in (ShuntStatus.OFF, ShuntStatus.NO_HEATING_NEEDED)
+        cool = self.water is None or self.water <= self.curve.maximum
+        if (
+            not self._exercise_interval
+            or not resting
+            or not cool
+            or not self.control.closed
+            or self._pulse
+        ):
+            self._pump_exercise_until = None
+            return pulse
+        if self._pump_exercise_until is not None:
+            if now >= self._pump_exercise_until:
+                self._pump_exercise_until = None
+                self._save()
+                return pulse
+            self._pump_wanted = True
+            self.status = ShuntStatus.EXERCISE
+            return pulse
+        if self._pump and today - self._pump_ran >= self._exercise_interval:
+            self._pump_exercise_until = now + EXERCISE_TIME.total_seconds()
+            # Also counts when the pump does not answer: try again next time.
+            self._pump_ran = today
+            self._pump_wanted = True
+            self.status = ShuntStatus.EXERCISE
+            return pulse
+        if today - self._valve_ran >= self._exercise_interval:
+            self.status = ShuntStatus.EXERCISE
+            return min(EXERCISE_TRAVEL * self._running, MAX_PULSE)
+        return pulse
 
     def _check_overheating(self, now: float) -> None:
         """Tell the user when a closed valve still gives too hot water."""
@@ -690,6 +764,7 @@ class ShuntController:
             return
         now = self._pulse_ended = time.monotonic()
         seconds = math.copysign(now - started, pulse)
+        self._valve_ran = dt_util.utcnow()
         before = self.control.position
         self.control.moved(seconds, now, self.water)
         if self.status in (ShuntStatus.REGULATING, ShuntStatus.WAITING_FOR_HEAT):

@@ -39,9 +39,10 @@ CONF_COMFORT_OPEN_MINUTES = "comfort_open_minutes"
 CONF_COMFORT_MAX_EXCESS = "comfort_max_excess"
 CONF_MANUAL_MINUTES = "manual_minutes"
 CONF_FAILSAFE_MODE = "failsafe_mode"
-# These two are switched off with 0.
+# These are switched off with 0. The last one is also used for a shunt.
 CONF_SENSOR_TIMEOUT_HOURS = "sensor_timeout_hours"
 CONF_HEATING_WARNING_HOURS = "heating_warning_hours"
+CONF_EXERCISE_DAYS = "exercise_days"
 
 FAILSAFE_CLOSED = "closed"
 FAILSAFE_OPEN = "open"
@@ -62,6 +63,7 @@ DEFAULTS = {
     CONF_FAILSAFE_MODE: FAILSAFE_CLOSED,
     CONF_SENSOR_TIMEOUT_HOURS: 6,
     CONF_HEATING_WARNING_HOURS: 48,
+    CONF_EXERCISE_DAYS: 7,
 }
 
 # Configuration keys of a shunt.
@@ -106,7 +108,11 @@ SHUNT_DEFAULTS = {
     CONF_DEADBAND: 0.5,
     CONF_WATER_FAILSAFE: FAILSAFE_CLOSED,
     CONF_SHELLY_SCRIPT: False,
+    CONF_EXERCISE_DAYS: 7,
 }
+
+# A valve or pump that is exercised stays in the other position this long.
+EXERCISE_TIME = timedelta(minutes=1)
 
 # How often the shunt control is evaluated.
 SHUNT_TICK = timedelta(seconds=10)

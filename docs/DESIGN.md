@@ -35,12 +35,13 @@ The controller is evaluated when the temperature changes, on user commands, when
 The first matching rule decides the valve position:
 
 1. A manual command is active: as commanded.
-2. The thermostat is off: closed.
-3. The temperature has been unavailable for 10 minutes: the failsafe mode, closed (default) or open.
-4. No temperature has been received yet: unchanged.
-5. There is heat demand: open.
-6. A comfort cycle is active: open.
-7. Otherwise: closed.
+2. The valve has not moved for the exercise interval: the other position for the travel time and 1 minute.
+3. The thermostat is off: closed.
+4. The temperature has been unavailable for 10 minutes: the failsafe mode, closed (default) or open.
+5. No temperature has been received yet: unchanged.
+6. There is heat demand: open.
+7. A comfort cycle is active: open.
+8. Otherwise: closed.
 
 Heat demand can only move the valve when the valve has been in its position for the travel time plus the minimum cycle time. User commands skip that wait.
 
@@ -120,6 +121,10 @@ In a simulation of 20 days, a motor that lost 1 s at each opening and 0.2 s at e
 Three openings in a row with less than a quarter of the expected effect mean that there is no hot water. The valve then waits for a rise of 1 °C, or 15 minutes for another attempt.
 
 In simulations with running times of 60 to 240 seconds, hot water of 45 to 70 °C and linear and quadratic valves, the water stays within 1 °C of the target after at most an hour. Full priority for the indoor sensor does not cause oscillation in any of the four simulated houses.
+
+### Exercise
+
+The times when the pump and the valve last ran are stored as real times, because weeks can pass with restarts in between. All other times of the mixing valve are monotonic. The pump runs first, and the valve opens only when the pump stands still, so that no hot water is pumped into the floor. The opening is a single pulse of 20 % of the travel, at most 30 seconds. The normal control then closes the valve, with the usual overrun, which also confirms its position.
 
 ### Failsafe script
 

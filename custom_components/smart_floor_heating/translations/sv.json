@@ -37,7 +37,8 @@
           "initial_hysteresis": "Hysteres vid start",
           "failsafe_mode": "Failsafe-läge",
           "sensor_timeout_hours": "Tidsgräns för tyst sensor",
-          "heating_warning_hours": "Varning för otillräcklig värme"
+          "heating_warning_hours": "Varning för otillräcklig värme",
+          "exercise_days": "Intervall för ventilmotion"
         },
         "data_description": {
           "initial_target": "Används tills ett mål ställs in på termostaten.",
@@ -47,7 +48,8 @@
           "initial_hysteresis": "Tillåten avvikelse på vardera sidan om målet under de första timmarna, och när prediktiv styrning är avstängd.",
           "failsafe_mode": "Ventilens läge när rumstemperaturen har varit otillgänglig i 10 minuter. Öppen ventil värmer utan gräns tills sensorn är tillbaka.",
           "sensor_timeout_hours": "Sensorn räknas som otillgänglig när den inte har rapporterat något på så här lång tid med öppen ventil. Öka tiden om sensorn bara rapporterar ändringar. 0 stänger av funktionen.",
-          "heating_warning_hours": "Visar en varning under Reparationer när rummet behöver värme men inte har blivit 0,5 °C varmare på den här tiden. 0 stänger av funktionen."
+          "heating_warning_hours": "Visar en varning under Reparationer när rummet behöver värme men inte har blivit 0,5 °C varmare på den här tiden. 0 stänger av funktionen.",
+          "exercise_days": "En ventil som inte har rört sig på så här många dagar öppnas eller stängs några minuter så att den inte kärvar, även när termostaten är av. 0 stänger av funktionen."
         }
       },
       "comfort": {
@@ -126,14 +128,16 @@
           "settle_seconds": "Paus mellan justeringar",
           "deadband": "Tillåten avvikelse",
           "water_failsafe": "När framledningssensorn är otillgänglig",
-          "shelly_script": "Failsafe-skript på Shellyn"
+          "shelly_script": "Failsafe-skript på Shellyn",
+          "exercise_days": "Intervall för ventil- och pumpmotion"
         },
         "data_description": {
           "running_seconds": "Tid från stängd till helt öppen. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. Kontrollera märkskylten.",
           "settle_seconds": "Tid för vattentemperaturen att stabiliseras efter en rörelse. Öka den om temperaturen pendlar.",
           "deadband": "Motorn står still inom detta avstånd från målet.",
           "water_failsafe": "Gäller efter 2 minuter.",
-          "shelly_script": "Installerar ett skript på Shellyn som håller vattentemperaturen om Home Assistant är nere. Motorn och framledningssensorn måste sitta på samma Shelly."
+          "shelly_script": "Installerar ett skript på Shellyn som håller vattentemperaturen om Home Assistant är nere. Motorn och framledningssensorn måste sitta på samma Shelly.",
+          "exercise_days": "När ingen värme behövs körs en pump som stått still så här många dagar i en minut, och shunten öppnas lite och stängs igen. 0 stänger av funktionen."
         }
       }
     },
@@ -176,7 +180,8 @@
           "initial_hysteresis": "Hysteres vid start",
           "failsafe_mode": "Failsafe-läge",
           "sensor_timeout_hours": "Tidsgräns för tyst sensor",
-          "heating_warning_hours": "Varning för otillräcklig värme"
+          "heating_warning_hours": "Varning för otillräcklig värme",
+          "exercise_days": "Intervall för ventilmotion"
         },
         "data_description": {
           "initial_target": "Används tills ett mål ställs in på termostaten.",
@@ -186,7 +191,8 @@
           "initial_hysteresis": "Tillåten avvikelse på vardera sidan om målet under de första timmarna, och när prediktiv styrning är avstängd.",
           "failsafe_mode": "Ventilens läge när rumstemperaturen har varit otillgänglig i 10 minuter. Öppen ventil värmer utan gräns tills sensorn är tillbaka.",
           "sensor_timeout_hours": "Sensorn räknas som otillgänglig när den inte har rapporterat något på så här lång tid med öppen ventil. Öka tiden om sensorn bara rapporterar ändringar. 0 stänger av funktionen.",
-          "heating_warning_hours": "Visar en varning under Reparationer när rummet behöver värme men inte har blivit 0,5 °C varmare på den här tiden. 0 stänger av funktionen."
+          "heating_warning_hours": "Visar en varning under Reparationer när rummet behöver värme men inte har blivit 0,5 °C varmare på den här tiden. 0 stänger av funktionen.",
+          "exercise_days": "En ventil som inte har rört sig på så här många dagar öppnas eller stängs några minuter så att den inte kärvar, även när termostaten är av. 0 stänger av funktionen."
         }
       },
       "comfort": {
@@ -264,14 +270,16 @@
           "settle_seconds": "Paus mellan justeringar",
           "deadband": "Tillåten avvikelse",
           "water_failsafe": "När framledningssensorn är otillgänglig",
-          "shelly_script": "Failsafe-skript på Shellyn"
+          "shelly_script": "Failsafe-skript på Shellyn",
+          "exercise_days": "Intervall för ventil- och pumpmotion"
         },
         "data_description": {
           "running_seconds": "Tid från stängd till helt öppen. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. Kontrollera märkskylten.",
           "settle_seconds": "Tid för vattentemperaturen att stabiliseras efter en rörelse. Öka den om temperaturen pendlar.",
           "deadband": "Motorn står still inom detta avstånd från målet.",
           "water_failsafe": "Gäller efter 2 minuter.",
-          "shelly_script": "Installerar ett skript på Shellyn som håller vattentemperaturen om Home Assistant är nere. Motorn och framledningssensorn måste sitta på samma Shelly."
+          "shelly_script": "Installerar ett skript på Shellyn som håller vattentemperaturen om Home Assistant är nere. Motorn och framledningssensorn måste sitta på samma Shelly.",
+          "exercise_days": "När ingen värme behövs körs en pump som stått still så här många dagar i en minut, och shunten öppnas lite och stängs igen. 0 stänger av funktionen."
         }
       }
     },
@@ -317,7 +325,8 @@
               "sensor_fault": "Sensorfel",
               "heat_demand": "Värmebehov",
               "comfort_cycle": "Komfortcykel för golvet",
-              "satisfied": "Inget värmebehov"
+              "satisfied": "Inget värmebehov",
+              "exercise": "Motionskörs för att inte kärva"
             }
           },
           "manual_until": {
@@ -399,7 +408,8 @@
           "waiting_for_heat": "Väntar på varmvatten från värmekällan",
           "too_hot": "För varmt",
           "sensor_fault": "Sensorfel",
-          "motor_fault": "Motorfel"
+          "motor_fault": "Motorfel",
+          "exercise": "Motionskörs för att inte kärva"
         }
       },
       "thermostat_boost": {

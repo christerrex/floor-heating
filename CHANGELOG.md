@@ -13,6 +13,8 @@ The versions follow [semantic versioning](https://semver.org/). Before 1.0, a ne
 - Support for rooms with and without thermostats on the same mixing valve.
 - Optional control of the circulation pump.
 - Installation guide with wiring diagrams for the ESBE ARA600, Shelly 2PM and Shelly Plus Add-on.
+- Weekly exercise of floor valves, mixing valve and circulation pump, so that they do not seize in summer.
+- Automatic tests on GitHub, also every week with the newest Home Assistant version.
 - Failsafe script for the Shelly, which keeps the water temperature when Home Assistant is down. Home Assistant can install, update and remove it.
 - Protection against too hot water, sensor and motor faults, with errors under **Settings → Repairs**.
 
@@ -22,7 +24,7 @@ The versions follow [semantic versioning](https://semver.org/). Before 1.0, a ne
 
 ### When you update
 
-- Existing thermostats are not affected.
+- Existing thermostats work as before, with one exception: a valve that has not moved for 7 days is now exercised for a few minutes, also when the thermostat is off. Set *Valve exercise interval* to 0 to avoid it.
 - Read the safety requirements in `SECURITY.md` before you let Home Assistant control the water temperature.
 
 ## 0.6.0 (2026-12-31)

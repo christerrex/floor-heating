@@ -43,6 +43,7 @@ What the user has asked for, in order of priority:
 | `tests/` | `test_predictor` (model in 4 simulated rooms), `test_thermostat`, `test_config_flow`, `test_robustness` (faults, load, random events), `test_translations` (all languages complete), `test_icon`, `test_mixing` (curve and control), `test_shunt` (mixing valve in Home Assistant), `test_together` (thermostat, room and mixing valve), `test_shelly_script` (the script in a JavaScript engine), `test_shelly_install`. `plants.py` simulates the mixing valve, `test_simulation` (whole integration). `rooms.py` is the room simulator. |
 | `docs/DESIGN.md` | Model, formulas, control rules, simulation results. |
 | `.../brand/` | The icon as PNG, rendered from `docs/images/icon.svg` by `scripts/render_icon.py`. |
+| `.github/workflows/tests.yml` | Runs `scripts/check.sh`, and `scripts/check_newest.sh` every week. |
 | `docs/INSTALL-SHUNT.md` | Wiring and commissioning of the ESBE motor, Shelly 2PM and add-on. Its two diagrams, `docs/images/shunt-*.svg`, are edited by hand. |
 | `docs/generate_charts.py` | Draws `docs/images/*.svg` from simulations. |
 | `CHANGELOG.md` | Changes in every version. |
@@ -57,12 +58,14 @@ What the user has asked for, in order of priority:
 | Control or learning | `docs/DESIGN.md`, "How the control works" in `README.md`, the charts and the numbers beside them, the results table in `DESIGN.md` |
 | Mixing valve hardware, motor pulses or its settings | `docs/INSTALL-SHUNT.md`, `docs/SHELLY-SCRIPT.md` |
 | Fault handling, modules or load | `SECURITY.md` |
+| GitHub workflow | "Automatic checks" in `SECURITY.md` |
 | Supported Home Assistant version | `hacs.json`, `README.md`, `SECURITY.md`, `requirements_test.txt`, `scripts/check.sh` |
 | Every change that is delivered | `CHANGELOG.md`: what changed since the last version, and what the user must do when updating. Version in `manifest.json`, here and in `SECURITY.md`; "Status" below. When the user asks for a commit of a new version, tag it `vX.Y.Z`. |
 
 ## Commands
 
 ```bash
+scripts/check_newest.sh                 # Tests with the newest Home Assistant version
 scripts/check.sh                        # All checks on both versions, about a minute when installed
 P=~/.cache/golv-termostat/new-2026.10.4/bin
 PYTHONDONTWRITEBYTECODE=1 $P/python -m pytest -q -p no:cacheprovider tests/test_thermostat.py
@@ -83,6 +86,7 @@ The first run of `check.sh` downloads about 1.3 GB to `~/.cache/golv-termostat`.
 - The outdoor temperature was tested and rejected: it improved the result by at most 0.01 °C. See `docs/DESIGN.md`.
 - A mixing valve is a config entry with `type: shunt`. Entries without a type are thermostats.
 - The mixing valve measures time with `time.monotonic()`. Never let both relays be on, never make a pulse longer than `MAX_PULSE` (the relay timer in the README depends on it), and always stop the motor when unloading.
+- Exercise of valves and pump uses real time in `shunt_controller.py`, unlike everything else there. Pump and mixing valve must never be exercised at the same time.
 - The failsafe script: change `shelly/shunt_failsafe.js`, never the copy on the Shelly. It must be plain old JavaScript in ASCII, one setting per line in `CONFIG`, and comments only with `//`. Home Assistant reinstalls it when its fingerprint changes.
 - `shelly_failsafe.py` uses `entry.runtime_data.rpc.device.call_rpc` of the Shelly integration, which is not a public interface. Check it when Home Assistant is updated. A script that is not wanted must always be removed, or it takes over the motor.
 - The estimated valve position drifts. Never trust an estimated end against the measured temperature (`_try_end`, `_correct_drift` in `mixing.py`).
@@ -111,7 +115,7 @@ The first run of `check.sh` downloads about 1.3 GB to `~/.cache/golv-termostat`.
 
 ## Status
 
-Done: everything above. 256 tests pass on Home Assistant 2026.10.4 and 254 on 2026.1.2, which does not support included icons.
+Done: everything above. 264 tests pass on Home Assistant 2026.10.4 and 262 on 2026.1.2, which does not support included icons.
 
 Not done:
 
@@ -120,5 +124,4 @@ Not done:
 
 Suggested to the user, but not requested:
 
-- GitHub Actions that run the checks every week.
 - A floor temperature sensor with a maximum temperature.

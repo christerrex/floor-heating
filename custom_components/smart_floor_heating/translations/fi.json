@@ -37,7 +37,8 @@
           "initial_hysteresis": "Hystereesi alussa",
           "failsafe_mode": "Vikatila",
           "sensor_timeout_hours": "Hiljaisen anturin aikaraja",
-          "heating_warning_hours": "Varoitus riittämättömästä lämmöstä"
+          "heating_warning_hours": "Varoitus riittämättömästä lämmöstä",
+          "exercise_days": "Venttiilin liikuttelun väli"
         },
         "data_description": {
           "initial_target": "Käytetään, kunnes termostaattiin asetetaan tavoitelämpötila.",
@@ -47,7 +48,8 @@
           "initial_hysteresis": "Sallittu poikkeama tavoitteen kummallakin puolella ensimmäisten tuntien aikana ja silloin, kun ennakoiva säätö on pois päältä.",
           "failsafe_mode": "Venttiilin asento, kun huonelämpötila on ollut 10 minuuttia poissa saatavilta. Avoin venttiili lämmittää rajatta, kunnes anturi toimii taas.",
           "sensor_timeout_hours": "Anturi katsotaan poissa olevaksi, kun se ei ole ilmoittanut mitään näin pitkään aikaan venttiilin ollessa auki. Pidennä aikaa, jos anturi ilmoittaa vain muutokset. 0 poistaa toiminnon käytöstä.",
-          "heating_warning_hours": "Näyttää korjausilmoituksen, kun huone tarvitsee lämpöä mutta ei ole lämmennyt 0,5 °C tässä ajassa. 0 poistaa toiminnon käytöstä."
+          "heating_warning_hours": "Näyttää korjausilmoituksen, kun huone tarvitsee lämpöä mutta ei ole lämmennyt 0,5 °C tässä ajassa. 0 poistaa toiminnon käytöstä.",
+          "exercise_days": "Venttiili, joka ei ole liikkunut näin moneen päivään, avataan tai suljetaan muutamaksi minuutiksi, jotta se ei juutu, myös termostaatin ollessa pois päältä. 0 poistaa toiminnon käytöstä."
         }
       },
       "comfort": {
@@ -126,14 +128,16 @@
           "settle_seconds": "Tauko säätöjen välillä",
           "deadband": "Sallittu poikkeama",
           "water_failsafe": "Kun menoveden anturi ei ole saatavilla",
-          "shelly_script": "Varmistusskripti Shellyssä"
+          "shelly_script": "Varmistusskripti Shellyssä",
+          "exercise_days": "Venttiilin ja pumpun liikuttelun väli"
         },
         "data_description": {
           "running_seconds": "Aika suljetusta täysin auki. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. Tarkista tyyppikilvestä.",
           "settle_seconds": "Aika, jossa veden lämpötila tasaantuu liikkeen jälkeen. Pidennä sitä, jos lämpötila heilahtelee.",
           "deadband": "Moottori pysyy paikallaan, kun poikkeama tavoitteesta on tätä pienempi.",
           "water_failsafe": "Tulee voimaan 2 minuutin kuluttua.",
-          "shelly_script": "Asentaa Shellyyn skriptin, joka pitää veden lämpötilan, jos Home Assistant ei toimi. Moottorin ja menoveden anturin on oltava samassa Shellyssä."
+          "shelly_script": "Asentaa Shellyyn skriptin, joka pitää veden lämpötilan, jos Home Assistant ei toimi. Moottorin ja menoveden anturin on oltava samassa Shellyssä.",
+          "exercise_days": "Kun lämpöä ei tarvita, näin monta päivää seisonutta pumppua käytetään minuutin ajan, ja sekoitusventtiiliä avataan hieman ja se suljetaan taas. 0 poistaa toiminnon käytöstä."
         }
       }
     },
@@ -176,7 +180,8 @@
           "initial_hysteresis": "Hystereesi alussa",
           "failsafe_mode": "Vikatila",
           "sensor_timeout_hours": "Hiljaisen anturin aikaraja",
-          "heating_warning_hours": "Varoitus riittämättömästä lämmöstä"
+          "heating_warning_hours": "Varoitus riittämättömästä lämmöstä",
+          "exercise_days": "Venttiilin liikuttelun väli"
         },
         "data_description": {
           "initial_target": "Käytetään, kunnes termostaattiin asetetaan tavoitelämpötila.",
@@ -186,7 +191,8 @@
           "initial_hysteresis": "Sallittu poikkeama tavoitteen kummallakin puolella ensimmäisten tuntien aikana ja silloin, kun ennakoiva säätö on pois päältä.",
           "failsafe_mode": "Venttiilin asento, kun huonelämpötila on ollut 10 minuuttia poissa saatavilta. Avoin venttiili lämmittää rajatta, kunnes anturi toimii taas.",
           "sensor_timeout_hours": "Anturi katsotaan poissa olevaksi, kun se ei ole ilmoittanut mitään näin pitkään aikaan venttiilin ollessa auki. Pidennä aikaa, jos anturi ilmoittaa vain muutokset. 0 poistaa toiminnon käytöstä.",
-          "heating_warning_hours": "Näyttää korjausilmoituksen, kun huone tarvitsee lämpöä mutta ei ole lämmennyt 0,5 °C tässä ajassa. 0 poistaa toiminnon käytöstä."
+          "heating_warning_hours": "Näyttää korjausilmoituksen, kun huone tarvitsee lämpöä mutta ei ole lämmennyt 0,5 °C tässä ajassa. 0 poistaa toiminnon käytöstä.",
+          "exercise_days": "Venttiili, joka ei ole liikkunut näin moneen päivään, avataan tai suljetaan muutamaksi minuutiksi, jotta se ei juutu, myös termostaatin ollessa pois päältä. 0 poistaa toiminnon käytöstä."
         }
       },
       "comfort": {
@@ -264,14 +270,16 @@
           "settle_seconds": "Tauko säätöjen välillä",
           "deadband": "Sallittu poikkeama",
           "water_failsafe": "Kun menoveden anturi ei ole saatavilla",
-          "shelly_script": "Varmistusskripti Shellyssä"
+          "shelly_script": "Varmistusskripti Shellyssä",
+          "exercise_days": "Venttiilin ja pumpun liikuttelun väli"
         },
         "data_description": {
           "running_seconds": "Aika suljetusta täysin auki. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. Tarkista tyyppikilvestä.",
           "settle_seconds": "Aika, jossa veden lämpötila tasaantuu liikkeen jälkeen. Pidennä sitä, jos lämpötila heilahtelee.",
           "deadband": "Moottori pysyy paikallaan, kun poikkeama tavoitteesta on tätä pienempi.",
           "water_failsafe": "Tulee voimaan 2 minuutin kuluttua.",
-          "shelly_script": "Asentaa Shellyyn skriptin, joka pitää veden lämpötilan, jos Home Assistant ei toimi. Moottorin ja menoveden anturin on oltava samassa Shellyssä."
+          "shelly_script": "Asentaa Shellyyn skriptin, joka pitää veden lämpötilan, jos Home Assistant ei toimi. Moottorin ja menoveden anturin on oltava samassa Shellyssä.",
+          "exercise_days": "Kun lämpöä ei tarvita, näin monta päivää seisonutta pumppua käytetään minuutin ajan, ja sekoitusventtiiliä avataan hieman ja se suljetaan taas. 0 poistaa toiminnon käytöstä."
         }
       }
     },
@@ -317,7 +325,8 @@
               "sensor_fault": "Anturivika",
               "heat_demand": "Lämmöntarve",
               "comfort_cycle": "Lattian mukavuusjakso",
-              "satisfied": "Ei lämmöntarvetta"
+              "satisfied": "Ei lämmöntarvetta",
+              "exercise": "Liikutellaan juuttumisen estämiseksi"
             }
           },
           "manual_until": {
@@ -399,7 +408,8 @@
           "waiting_for_heat": "Odottaa kuumaa vettä lämmönlähteestä",
           "too_hot": "Liian kuuma",
           "sensor_fault": "Anturivika",
-          "motor_fault": "Moottorivika"
+          "motor_fault": "Moottorivika",
+          "exercise": "Liikutellaan juuttumisen estämiseksi"
         }
       },
       "thermostat_boost": {

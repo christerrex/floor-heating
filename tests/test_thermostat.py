@@ -209,6 +209,60 @@ async def test_failsafe_defaults_to_closed_for_existing_entries(zone, hass):
     assert (zone.is_open, zone.reason) == (False, "sensor_fault")
 
 
+async def test_exercise_in_summer(zone):
+    """A valve that is never used would seize, also when the thermostat is off."""
+    await zone.setup(25.0)
+    await zone.call("climate", "turn_off")
+    await zone.advance(days=6, hours=23)
+    assert not zone.is_open
+    await zone.advance(hours=1)
+    assert (zone.is_open, zone.reason) == (True, "exercise")
+    # 3 min opening time and 1 min open.
+    await zone.advance(minutes=3, seconds=50)
+    assert zone.is_open
+    await zone.advance(seconds=10)
+    assert (zone.is_open, zone.reason) == (False, "off")
+    await zone.advance(days=6)
+    assert not zone.is_open
+    await zone.advance(days=1)
+    assert zone.is_open
+
+
+async def test_exercise_of_an_open_valve(zone):
+    await zone.setup(15.0, sensor_timeout_hours=0)
+    await zone.advance(days=7)
+    assert (zone.is_open, zone.reason) == (False, "exercise")
+    await zone.advance(minutes=4)
+    assert (zone.is_open, zone.reason) == (True, "heat_demand")
+
+
+async def test_exercise_does_not_disturb_manual_control(zone):
+    await zone.setup(25.0)
+    await zone.call(DOMAIN, "close_valve")
+    await zone.advance(days=20)
+    assert (zone.is_open, zone.reason) == (False, "manual_close")
+    await zone.call(DOMAIN, "resume_automatic")
+    assert zone.reason == "exercise"
+    await zone.call(DOMAIN, "close_valve")
+    assert not zone.is_open
+
+
+async def test_exercise_is_remembered_over_a_restart(zone, hass):
+    await zone.setup(25.0)
+    await zone.call("climate", "turn_off")
+    await zone.advance(days=5)
+    assert await hass.config_entries.async_reload(zone.entry.entry_id)
+    await zone.advance(days=2)
+    assert zone.reason == "exercise"
+
+
+async def test_exercise_can_be_turned_off(zone):
+    await zone.setup(25.0, exercise_days=0)
+    await zone.call("climate", "turn_off")
+    await zone.advance(days=60)
+    assert (zone.is_open, zone.reason) == (False, "off")
+
+
 async def test_actuator_is_kept_in_sync(zone, hass):
     await zone.setup(20.0, valves=[VALVE, "input_boolean.valve_2"])
     assert zone.state("input_boolean.valve_2").state == "on"

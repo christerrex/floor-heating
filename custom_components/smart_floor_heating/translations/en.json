@@ -37,7 +37,8 @@
           "initial_hysteresis": "Initial hysteresis",
           "failsafe_mode": "Failsafe mode",
           "sensor_timeout_hours": "Frozen sensor timeout",
-          "heating_warning_hours": "Insufficient heat warning"
+          "heating_warning_hours": "Insufficient heat warning",
+          "exercise_days": "Valve exercise interval"
         },
         "data_description": {
           "initial_target": "Used until a target is set on the thermostat.",
@@ -47,7 +48,8 @@
           "initial_hysteresis": "Accepted deviation on each side of the target during the first hours, and whenever predictive control is turned off.",
           "failsafe_mode": "Valve position when the room temperature has been unavailable for 10 minutes. Open heats without a limit until the sensor is back.",
           "sensor_timeout_hours": "The sensor counts as unavailable when it has not reported anything for this long while the valve has been open. Increase it if the sensor only reports changes. 0 turns it off.",
-          "heating_warning_hours": "Shows a repair issue when the room needs heat but has not become 0.5 °C warmer in this time. 0 turns it off."
+          "heating_warning_hours": "Shows a repair issue when the room needs heat but has not become 0.5 °C warmer in this time. 0 turns it off.",
+          "exercise_days": "A valve that has not moved for this many days is opened or closed for a few minutes so that it does not seize, also when the thermostat is off. 0 turns it off."
         }
       },
       "comfort": {
@@ -126,14 +128,16 @@
           "settle_seconds": "Pause between adjustments",
           "deadband": "Accepted deviation",
           "water_failsafe": "When the supply sensor is unavailable",
-          "shelly_script": "Failsafe script on the Shelly"
+          "shelly_script": "Failsafe script on the Shelly",
+          "exercise_days": "Valve and pump exercise interval"
         },
         "data_description": {
           "running_seconds": "Time from closed to fully open. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. Check the label.",
           "settle_seconds": "Time for the water temperature to settle after a movement. Increase it if the temperature swings.",
           "deadband": "The motor stands still within this distance from the target.",
           "water_failsafe": "Applies after 2 minutes.",
-          "shelly_script": "Installs a script on the Shelly that keeps the water temperature if Home Assistant is down. The motor and the supply sensor must be on the same Shelly."
+          "shelly_script": "Installs a script on the Shelly that keeps the water temperature if Home Assistant is down. The motor and the supply sensor must be on the same Shelly.",
+          "exercise_days": "When no heat is needed, a pump that has stood still for this many days runs for a minute, and the mixing valve is opened a little and closed again. 0 turns it off."
         }
       }
     },
@@ -176,7 +180,8 @@
           "initial_hysteresis": "Initial hysteresis",
           "failsafe_mode": "Failsafe mode",
           "sensor_timeout_hours": "Frozen sensor timeout",
-          "heating_warning_hours": "Insufficient heat warning"
+          "heating_warning_hours": "Insufficient heat warning",
+          "exercise_days": "Valve exercise interval"
         },
         "data_description": {
           "initial_target": "Used until a target is set on the thermostat.",
@@ -186,7 +191,8 @@
           "initial_hysteresis": "Accepted deviation on each side of the target during the first hours, and whenever predictive control is turned off.",
           "failsafe_mode": "Valve position when the room temperature has been unavailable for 10 minutes. Open heats without a limit until the sensor is back.",
           "sensor_timeout_hours": "The sensor counts as unavailable when it has not reported anything for this long while the valve has been open. Increase it if the sensor only reports changes. 0 turns it off.",
-          "heating_warning_hours": "Shows a repair issue when the room needs heat but has not become 0.5 °C warmer in this time. 0 turns it off."
+          "heating_warning_hours": "Shows a repair issue when the room needs heat but has not become 0.5 °C warmer in this time. 0 turns it off.",
+          "exercise_days": "A valve that has not moved for this many days is opened or closed for a few minutes so that it does not seize, also when the thermostat is off. 0 turns it off."
         }
       },
       "comfort": {
@@ -264,14 +270,16 @@
           "settle_seconds": "Pause between adjustments",
           "deadband": "Accepted deviation",
           "water_failsafe": "When the supply sensor is unavailable",
-          "shelly_script": "Failsafe script on the Shelly"
+          "shelly_script": "Failsafe script on the Shelly",
+          "exercise_days": "Valve and pump exercise interval"
         },
         "data_description": {
           "running_seconds": "Time from closed to fully open. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. Check the label.",
           "settle_seconds": "Time for the water temperature to settle after a movement. Increase it if the temperature swings.",
           "deadband": "The motor stands still within this distance from the target.",
           "water_failsafe": "Applies after 2 minutes.",
-          "shelly_script": "Installs a script on the Shelly that keeps the water temperature if Home Assistant is down. The motor and the supply sensor must be on the same Shelly."
+          "shelly_script": "Installs a script on the Shelly that keeps the water temperature if Home Assistant is down. The motor and the supply sensor must be on the same Shelly.",
+          "exercise_days": "When no heat is needed, a pump that has stood still for this many days runs for a minute, and the mixing valve is opened a little and closed again. 0 turns it off."
         }
       }
     },
@@ -317,7 +325,8 @@
               "sensor_fault": "Sensor fault",
               "heat_demand": "Heat demand",
               "comfort_cycle": "Floor comfort cycle",
-              "satisfied": "Target reached"
+              "satisfied": "Target reached",
+              "exercise": "Exercising so that it does not seize"
             }
           },
           "manual_until": {
@@ -399,7 +408,8 @@
           "waiting_for_heat": "Waiting for hot water",
           "too_hot": "Too hot",
           "sensor_fault": "Sensor fault",
-          "motor_fault": "Motor fault"
+          "motor_fault": "Motor fault",
+          "exercise": "Exercising so that it does not seize"
         }
       },
       "thermostat_boost": {

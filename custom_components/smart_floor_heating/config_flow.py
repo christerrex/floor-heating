@@ -27,6 +27,7 @@ from .const import (
     CONF_CURVE_BASE,
     CONF_CURVE_SLOPE,
     CONF_DEADBAND,
+    CONF_EXERCISE_DAYS,
     CONF_FAILSAFE_MODE,
     CONF_HEATING_LIMIT,
     CONF_HEATING_WARNING_HOURS,
@@ -131,6 +132,7 @@ CONTROL_SCHEMA = _schema(
         ),
         CONF_SENSOR_TIMEOUT_HOURS: _number(0, 168, 1, "h"),
         CONF_HEATING_WARNING_HOURS: _number(0, 720, 1, "h"),
+        CONF_EXERCISE_DAYS: _number(0, 60, 1, "d"),
     }
 )
 COMFORT_SCHEMA = _schema(
@@ -197,6 +199,7 @@ MOTOR_SCHEMA = _schema(
                 translation_key=CONF_WATER_FAILSAFE,
             )
         ),
+        CONF_EXERCISE_DAYS: _number(0, 60, 1, "d"),
         CONF_SHELLY_SCRIPT: selector.BooleanSelector(),
     },
     SHUNT_DEFAULTS,
