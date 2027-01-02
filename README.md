@@ -59,7 +59,7 @@ All settings can be changed later with **Configure**. What has been learned is k
 | Time to close fully | 180 s | From switching the actuator until the valve is fully closed. |
 | Minimum cycle time | 3 min | Shortest time fully open or fully closed before heat demand moves the valve again. Shorter gives a more even temperature, longer gives fewer valve movements. |
 | Initial hysteresis | 0.3 °C | Accepted deviation on *each side* of the target during the first hours, and when predictive control is turned off. |
-| Failsafe mode | Valve closed | Valve position when the room temperature has been unavailable for 10 minutes: *Valve closed* or *Valve open*. |
+| Failsafe mode | Valve closed | Valve position when the room temperature has been unavailable for 30 minutes: *Valve closed* or *Valve open*. The time is fixed. It is long enough for short losses of contact and restarts, which hardly matter for a slow floor. |
 | Frozen sensor timeout | 6 h | The sensor counts as unavailable when it has not reported anything for this long while the valve has been open. 0 turns it off. |
 | Valve exercise interval | 7 days | A valve that has not moved for this long is moved to the other position for a few minutes, so that it does not seize. 0 turns it off. |
 | Insufficient heat warning | 48 h | Shows a repair issue when the room needs heat but has not become 0.5 °C warmer in this time. 0 turns it off. |
@@ -275,16 +275,18 @@ Rooms without a thermostat get a little warmer during a boost. Choose the curve 
 | Thermostats supplied by the mixing valve | | Used for the boost below, and to see when water flows if all rooms have a thermostat. |
 | Also supplies rooms without a thermostat | On | On: water always flows, so the valve is always adjusted and the pump runs as long as heating is needed. Off: **every** room has a selected thermostat. The valve is then only adjusted, and the pump only runs, while at least one of them heats. |
 | Circulation pump | | Optional, see [The circulation pump](#the-circulation-pump). Leave it empty if the pump always runs or is controlled by something else. |
+| Heat source is heating | | Optional, see [A heat pump that runs in short periods](#a-heat-pump-that-runs-in-short-periods). |
 | Desired indoor temperature | 21 °C | Also a number entity. |
 | Slope | 0.5 | Also a number entity. 0.3 to 0.6 is common for floor heating. |
 | Base temperature | 25 °C | Also a number entity. |
 | Lowest / highest water temperature | 20 / 40 °C | Limits of the curve. |
 | Priority of the indoor sensor | 50 % | Only used with an indoor sensor. |
 | Largest boost for thermostats | 2 °C | See [Rooms with and without thermostats](#rooms-with-and-without-thermostats). 0 turns it off. |
-| Averaging of the outdoor temperature | 2 h | The house reacts slowly. A longer time suits a heavy house. |
-| Heating limit | 17 °C | Above this average outdoor temperature, the valve is closed and the pump stopped. Heating starts again 1 °C below. 40 °C turns it off. |
+| Averaging of the outdoor temperature | 2 h | Only for the curve. The house reacts slowly. A longer time suits a heavy house. |
+| Heating limit | 17 °C | When the outdoor temperature over 24 hours is higher on average, the valve is closed and the pump stopped. Heating starts again 1 °C below. 40 °C turns it off. See [Summer or heating season](#summer-or-heating-season). |
 | Running time | 120 s | From closed to fully open. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. |
 | Pause between adjustments | 60 s | Increase it if the water temperature swings. |
+| Wait after the heat source starts | 3 min | Only used with a sensor for the heat source. |
 | Accepted deviation | 0.5 °C | The motor stands still within this distance. |
 | Valve and pump exercise interval | 7 days | See [Exercise](#exercise-of-valves-and-pump). 0 turns it off. |
 | Failsafe script on the Shelly | Off | Recommended with a Shelly. Home Assistant installs a script that keeps the water temperature if Home Assistant is down. See [Failsafe script](docs/SHELLY-SCRIPT.md). |
@@ -311,7 +313,44 @@ If opening hardly helps, for example while a heat pump makes tap water, the valv
 | Sensor: Target water temperature, Water temperature | Wanted and measured temperature. |
 | Sensor: Mixing valve position | Estimated from the running time, not measured. |
 | Sensor: Failsafe on the Shelly | Only with the failsafe script: `standby`, `failsafe`, `too_hot`, `heating_off`, `sensor_fault`, `starting` or `no_contact`. |
+| Sensor: Outdoor temperature, 24 h average | Decides whether it is [summer](#summer-or-heating-season). |
 | Sensor: Average outdoor temperature, Indoor correction, Boost from thermostats | What the calculation uses. |
+
+### Summer or heating season
+
+The **mixing valve** decides, from the outdoor temperature. The calendar, the rooms and the heat pump do not matter.
+
+| Outdoor temperature, average over 24 hours | With the default heating limit of 17 °C |
+| --- | --- |
+| At or above the limit | **Summer**: the mixing valve closes, and a selected pump stops |
+| 1 °C or more below the limit | **Heating season**: the mixing valve follows the curve |
+| In between | No change, also after a restart of Home Assistant |
+
+- The moving average over 24 hours is fixed, so that a cool night in summer does not start the heating. The sensor **Outdoor temperature, 24 h average** shows it. It also means that the heating starts about a day after the weather has turned cold. The curve uses its own, shorter average.
+- If the outdoor sensor is unavailable, the last average is used. If none is known, 0 °C is used, which means heating season.
+- The switch **Heating** has the same effect as summer when it is turned off, whatever the temperature is.
+- **Mixing valve status** shows `no_heating_needed` in summer, and `off` when the switch is off.
+
+The selected thermostats are told within 10 seconds. They then do not learn and do not warn about insufficient heat, and may give away surplus heat if that setting is on. A thermostat that has not been selected in the mixing valve knows nothing about summer, and works the same all year.
+
+### A heat pump that runs in short periods
+
+Without a buffer tank, the hot water is gone soon after the heat pump has stopped. The mixing valve would then open more and more, and let through too hot water at the next start. If Home Assistant knows when the heat pump heats, select that sensor as **Heat source is heating**.
+
+The sensor must be on while the heat pump heats the water for the *house*, and off while it makes tap water. It can be a `binary_sensor`, a `switch` or an `input_boolean`.
+
+| Heat pump | Mixing valve |
+| --- | --- |
+| Stops | Keeps its position. It only closes if the water is above the highest temperature. |
+| Starts | Waits 3 minutes before it adjusts. **This does not delay the heat**, because the valve is already in the position that was right last time. |
+| Has been off for 20 minutes | Closes as a test. If the water gets colder, the water from other circuits was warmer than the floor: the valve opens again, and the test is not repeated for 6 hours. Otherwise it stays closed until the heat pump starts, and then returns to its old position. |
+| The sensor is unavailable | Works as without a sensor |
+
+The test matters if another circuit on the same heat pump, for example radiators in cool rooms, keeps circulating. Its water can be colder than the floor and would cool it.
+
+**Mixing valve status** shows `waiting_for_heat` while the heat pump is off. If your heat pump often runs for less than 15 minutes, set *Wait after the heat source starts* to 2 minutes. The water may then become slightly too hot now and then.
+
+In simulations, the largest excess temperature went from 5 to 1 °C. On average, the water is a little cooler than before, because the valve no longer opens to make up for a stopped heat pump. Increase the base temperature of the curve slightly if the rooms get too cold.
 
 ### The circulation pump
 
@@ -354,7 +393,7 @@ You need:
 | --- | --- |
 | Starts when the room is | At least 1 °C above its target |
 | Stops when the room is | Less than 0.5 °C above its target, so the room never gets too cold |
-| The mixing valve | Is closed, because of the heating limit or because **Heating** is off |
+| The mixing valve | Is closed, because it is [summer](#summer-or-heating-season) or because **Heating** is off |
 | The circulating water | At most 2 °C warmer than the room (3 °C once started) |
 | The thermostat | Must be in the mode *heat*, also in summer. When it is off, the valve stays closed. |
 
@@ -395,7 +434,7 @@ If the heat source is warm in summer, a little warm water can enter the floor wh
 
 ## Good to know
 
-- **Sensor failure:** if the temperature is unavailable for 10 minutes, the valve moves to the position chosen as *Failsafe mode* until the sensor is back. Until then, it is controlled with the last known temperature. Turning the thermostat off and manual control still work. Impossible values, such as -127 °C from a disconnected sensor, count as unavailable. So does a sensor that has been silent for the *Frozen sensor timeout* while the valve was open. Increase the timeout, or turn it off, if your sensor only reports when the value changes.
+- **Sensor failure:** if the temperature is unavailable for 30 minutes, the valve moves to the position chosen as *Failsafe mode* until the sensor is back. Until then, it is controlled with the last known temperature. Turning the thermostat off and manual control still work. Impossible values, such as -127 °C from a disconnected sensor, count as unavailable. So does a sensor that has been silent for the *Frozen sensor timeout* while the valve was open. Increase the timeout, or turn it off, if your sensor only reports when the value changes.
 - **Slow heating:** the first heating of a cold house can take days or weeks. The valve then stays open and the control adapts; nothing needs to be changed. If the room stops getting warmer before it is close to the target, a warning appears under **Settings → Repairs**. It disappears when the room gets warmer.
 - **Restart:** target, mode, manual control and learned values are kept. They are saved when something changes, at least every 30 minutes and when Home Assistant stops, so a power cut costs at most half an hour of learning. The control works at once after a restart, and learning continues after about an hour of new measurements. A comfort cycle in progress ends. When Home Assistant is stopped, the actuators stay as they are.
 - **Actuators:** an actuator that is not in the commanded position is commanded again, normally within 30 seconds. If it does not follow, the attempts become less frequent and the log warns. Use the thermostat for manual control, not the actuator's own switch.

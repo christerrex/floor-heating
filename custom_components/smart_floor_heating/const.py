@@ -77,6 +77,8 @@ CONF_OPEN_RELAY = "open_relay"
 CONF_CLOSE_RELAY = "close_relay"
 CONF_PUMP = "pump"
 CONF_THERMOSTATS = "thermostats"
+CONF_HEAT_SOURCE = "heat_source"
+CONF_SOURCE_WAIT_MINUTES = "source_wait_minutes"
 CONF_OPEN_ROOMS = "open_rooms"
 CONF_MAX_BOOST = "max_boost"
 CONF_INDOOR_TARGET = "indoor_target"
@@ -108,6 +110,7 @@ SHUNT_DEFAULTS = {
     CONF_RUNNING_SECONDS: 120,
     CONF_SETTLE_SECONDS: 60,
     CONF_DEADBAND: 0.5,
+    CONF_SOURCE_WAIT_MINUTES: 3,
     CONF_WATER_FAILSAFE: FAILSAFE_CLOSED,
     CONF_SHELLY_SCRIPT: False,
     CONF_EXERCISE_DAYS: 7,
@@ -134,7 +137,8 @@ TICK = timedelta(seconds=30)
 # The learned model is saved at least this often, also when the valve does not move.
 SAVE_INTERVAL = timedelta(minutes=30)
 # How long a missing temperature sensor is tolerated before the failsafe mode applies.
-SENSOR_GRACE = timedelta(minutes=10)
+# Short losses of contact are common, and a floor is so slow that they do not matter.
+SENSOR_GRACE = timedelta(minutes=30)
 
 # Readings outside this range (°C) are error codes, such as -127 and 85 from a
 # DS18B20, and not room temperatures.

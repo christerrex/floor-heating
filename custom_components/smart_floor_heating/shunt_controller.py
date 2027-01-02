@@ -37,6 +37,7 @@ from .const import (
     CONF_CURVE_SLOPE,
     CONF_DEADBAND,
     CONF_EXERCISE_DAYS,
+    CONF_HEAT_SOURCE,
     CONF_HEATING_LIMIT,
     CONF_INDOOR_INFLUENCE,
     CONF_INDOOR_SENSOR,
@@ -53,6 +54,7 @@ from .const import (
     CONF_RUNNING_SECONDS,
     CONF_SETTLE_SECONDS,
     CONF_SHELLY_SCRIPT,
+    CONF_SOURCE_WAIT_MINUTES,
     CONF_THERMOSTATS,
     CONF_WATER_FAILSAFE,
     CONF_WATER_SENSOR,
@@ -68,7 +70,7 @@ from .const import (
     SHUNT_TICK,
 )
 from .controller import FloorHeatingController
-from .mixing import MAX_PULSE, HeatingCurve, MixingControl
+from .mixing import MAX_PULSE, HeatingCurve, HeatSourceControl, MixingControl
 from .readings import read_temperature
 from .shelly_failsafe import BEAT_SECONDS, FAILURES_BEFORE_ISSUE, ShellyFailsafe
 
@@ -100,6 +102,9 @@ PUMP_MARGIN = 5.0
 OVERHEAT_SECONDS = 600
 # Outdoor temperatures this much (°C) below the heating limit start the heating.
 LIMIT_HYSTERESIS = 1.0
+# Summer or heating season is decided by an average over this many hours, so that a cool
+# night in summer does not start the heating.
+SEASON_HOURS = 24.0
 # An actuator must answer within this time.
 CALL_TIMEOUT = 10
 # Failed attempts to stop the motor before the user is told.
@@ -138,6 +143,15 @@ class ShuntStatus(StrEnum):
 def get_shunt_store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
     """Return the storage of a shunt."""
     return Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry_id}")
+
+
+def _average(
+    average: float | None, value: float, hours: float, constant: float
+) -> float:
+    """Return a moving average with a time constant in hours."""
+    if average is None or constant <= 0:
+        return value
+    return average + (1 - math.exp(-hours / constant)) * (value - average)
 
 
 class ShuntController:
@@ -179,6 +193,10 @@ class ShuntController:
             settle=options[CONF_SETTLE_SECONDS],
             deadband=options[CONF_DEADBAND],
         )
+        self._heat_source: str | None = options.get(CONF_HEAT_SOURCE)
+        self.source = HeatSourceControl(
+            self.control, options[CONF_SOURCE_WAIT_MINUTES] * 60
+        )
 
         # The script on the Shelly, and whether it may still be there when not wanted.
         self._script_wanted: bool = options[CONF_SHELLY_SCRIPT]
@@ -206,6 +224,8 @@ class ShuntController:
         self._silent_at: float | None = None
         self._evaluated = now
         self._heating_season = True
+        self.outdoor_day: float | None = None
+        self._season_hours = SEASON_HOURS
         self._flow_since: float | None = None
         self._demand_at = -math.inf
         self._pump_wanted: bool | None = None
@@ -275,6 +295,8 @@ class ShuntController:
             "clean": clean and self._stop_failures == 0,
             "enabled": self.enabled,
             "outdoor": self.outdoor,
+            "outdoor_day": self.outdoor_day,
+            "heating_season": self._heating_season,
             "script": self._script_installed,
             "valve_ran": self._valve_ran.isoformat(),
             "pump_ran": self._pump_ran.isoformat(),
@@ -284,9 +306,12 @@ class ShuntController:
     def _restore(self, data: dict[str, Any]) -> None:
         try:
             outdoor = data["outdoor"]
-            if outdoor is not None:
-                low, high = PLAUSIBLE_TEMPERATURES
-                if not low <= outdoor <= high:
+            # Not stored by version 0.7.0.
+            outdoor_day = data.get("outdoor_day", outdoor)
+            season = bool(data.get("heating_season", True))
+            low, high = PLAUSIBLE_TEMPERATURES
+            for value in (outdoor, outdoor_day):
+                if value is not None and not low <= value <= high:
                     raise ValueError("Impossible outdoor temperature")
             enabled = bool(data["enabled"])
             now = dt_util.utcnow()
@@ -305,7 +330,8 @@ class ShuntController:
                 err,
             )
             return
-        self.outdoor = outdoor
+        self.outdoor, self.outdoor_day = outdoor, outdoor_day
+        self._heating_season = season
         self.enabled = enabled
         self._valve_ran, self._pump_ran = ran
         self._script_installed = bool(data.get("script"))
@@ -404,6 +430,10 @@ class ShuntController:
         elif now - self._water_known >= WATER_GRACE:
             self.water = None
 
+        if self._heat_source:
+            source = self.hass.states.get(self._heat_source)
+            known = source is not None and source.state in (STATE_ON, STATE_OFF)
+            self.source.update(now, source.state == STATE_ON if known else None)
         self._update_boost(hours)
         self.indoor = None
         if self._indoor_sensor:
@@ -415,15 +445,14 @@ class ShuntController:
         )
         if outdoor is None:
             return  # The last known average still applies
-        if self.outdoor is None or self._outdoor_hours <= 0:
-            self.outdoor = outdoor
-        else:
-            # The house reacts slowly, so a moving average is used.
-            weight = 1 - math.exp(-hours / self._outdoor_hours)
-            self.outdoor += weight * (outdoor - self.outdoor)
-        if self.outdoor >= self._heating_limit:
+        # The house reacts slowly, so moving averages are used.
+        self.outdoor = _average(self.outdoor, outdoor, hours, self._outdoor_hours)
+        self.outdoor_day = _average(
+            self.outdoor_day, outdoor, hours, self._season_hours
+        )
+        if self.outdoor_day >= self._heating_limit:
             self._heating_season = False
-        elif self.outdoor <= self._heating_limit - LIMIT_HYSTERESIS:
+        elif self.outdoor_day <= self._heating_limit - LIMIT_HYSTERESIS:
             self._heating_season = True
 
     def _linked_thermostats(self) -> list[FloorHeatingController]:
@@ -472,9 +501,9 @@ class ShuntController:
         Circulation without heat is only possible with a pump that always runs,
         which means one that is not controlled here.
         """
-        heated = self._heats
+        heated = self._heats and not self.source.shut_off
         self._circulating = (
-            not heated
+            not self._heats
             and self._pump is None
             and self.water is not None
             # The short weekly exercise does not end it.
@@ -553,8 +582,8 @@ class ShuntController:
             return ShuntStatus.WAITING_FOR_FLOW, 0.0
         if self._pulse:
             return self.status, 0.0
-        pulse = control.regulate(now, self.water, self.target, self.curve.maximum)
-        if control.starved:
+        pulse = self.source.regulate(now, self.water, self.target, self.curve.maximum)
+        if control.starved or self.source.paused:
             return ShuntStatus.WAITING_FOR_HEAT, pulse
         return ShuntStatus.REGULATING, pulse
 

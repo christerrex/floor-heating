@@ -134,7 +134,7 @@ async def test_shunt_informs_its_thermostats(plant, hass, freezer):  # noqa: F81
     assert "exercise" in statuses
     assert zone.reason in ("surplus_heat", "exercise")
 
-    plant.controller._outdoor_hours = 0
+    plant.controller._outdoor_hours = plant.controller._season_hours = 0
     plant.set(OUTDOOR, 5.0)
     await plant.run(30)
     assert zone.reason == "satisfied"
@@ -159,7 +159,7 @@ async def _house(plant, hass, freezer, surplus):  # noqa: F811
     lower = {"air": 18.0, "slab": 18.0}
     await zone.setup(upper["air"], surplus_heat=surplus, comfort_interval_minutes=2880)
     await plant.setup(outdoor=20.0, thermostats=[CLIMATE], exercise_days=0)
-    plant.controller._outdoor_hours = 0
+    plant.controller._outdoor_hours = plant.controller._season_hours = 0
     step, water, lowest = 60, 20.0, 99.0
     for minute in range(3 * 24 * 60):
         hours = step / 3600

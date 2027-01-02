@@ -67,6 +67,9 @@
       },
       "shelly_failsafe": {
         "default": "mdi:shield-check"
+      },
+      "outdoor_day": {
+        "default": "mdi:sun-snowflake-variant"
       }
     },
     "switch": {

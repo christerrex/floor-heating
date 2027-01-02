@@ -29,6 +29,7 @@ from .const import (
     CONF_DEADBAND,
     CONF_EXERCISE_DAYS,
     CONF_FAILSAFE_MODE,
+    CONF_HEAT_SOURCE,
     CONF_HEATING_LIMIT,
     CONF_HEATING_WARNING_HOURS,
     CONF_INDOOR_INFLUENCE,
@@ -55,6 +56,7 @@ from .const import (
     CONF_SENSOR_TIMEOUT_HOURS,
     CONF_SETTLE_SECONDS,
     CONF_SHELLY_SCRIPT,
+    CONF_SOURCE_WAIT_MINUTES,
     CONF_SURPLUS,
     CONF_TEMPERATURE_SENSOR,
     CONF_THERMOSTATS,
@@ -175,6 +177,7 @@ SHUNT_SCHEMA = {
     vol.Optional(CONF_THERMOSTATS): _entities("climate", multiple=True),
     **_schema({CONF_OPEN_ROOMS: selector.BooleanSelector()}, SHUNT_DEFAULTS),
     vol.Optional(CONF_PUMP): _entities(_RELAYS),
+    vol.Optional(CONF_HEAT_SOURCE): _entities(["binary_sensor", *_RELAYS]),
 }
 CURVE_SCHEMA = _schema(
     {
@@ -195,6 +198,7 @@ MOTOR_SCHEMA = _schema(
         CONF_RUNNING_SECONDS: _number(15, 600, 1, "s"),
         CONF_SETTLE_SECONDS: _number(20, 600, 5, "s"),
         CONF_DEADBAND: _number(0.2, 3, 0.1, CELSIUS),
+        CONF_SOURCE_WAIT_MINUTES: _number(0, 15, 0.5, "min"),
         CONF_WATER_FAILSAFE: selector.SelectSelector(
             selector.SelectSelectorConfig(
                 options=[FAILSAFE_CLOSED, FAILSAFE_HOLD],

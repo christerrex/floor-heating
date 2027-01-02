@@ -46,7 +46,7 @@
           "closing_seconds": "Tid från att ställdonet slås om tills ventilen är helt stängd.",
           "min_cycle_minutes": "Ventilen är helt öppen eller helt stängd minst så här länge innan värmebehovet ändrar den igen. En kort tid ger jämnast temperatur.",
           "initial_hysteresis": "Tillåten avvikelse på vardera sidan om målet under de första timmarna, och när prediktiv styrning är avstängd.",
-          "failsafe_mode": "Ventilens läge när rumstemperaturen har varit otillgänglig i 10 minuter. Öppen ventil värmer utan gräns tills sensorn är tillbaka.",
+          "failsafe_mode": "Ventilens läge när rumstemperaturen har varit otillgänglig i 30 minuter. Öppen ventil värmer utan gräns tills sensorn är tillbaka.",
           "sensor_timeout_hours": "Sensorn räknas som otillgänglig när den inte har rapporterat något på så här lång tid med öppen ventil. Öka tiden om sensorn bara rapporterar ändringar. 0 stänger av funktionen.",
           "heating_warning_hours": "Visar en varning under Reparationer när rummet behöver värme men inte har blivit 0,5 °C varmare på den här tiden. 0 stänger av funktionen.",
           "exercise_days": "En ventil som inte har rört sig på så här många dagar öppnas eller stängs några minuter så att den inte kärvar, även när termostaten är av. 0 stänger av funktionen."
@@ -83,7 +83,8 @@
           "indoor_sensor": "Innetemperatursensor (valfri)",
           "thermostats": "Termostater som shunten försörjer (valfritt)",
           "pump": "Cirkulationspump (valfri)",
-          "open_rooms": "Försörjer även rum utan termostat"
+          "open_rooms": "Försörjer även rum utan termostat",
+          "heat_source": "Värmekällan värmer (valfri)"
         },
         "data_description": {
           "water_sensor": "Ska sitta efter shunten, på röret till golvet.",
@@ -94,7 +95,8 @@
           "indoor_sensor": "Justerar kurvan när huset är för kallt eller för varmt.",
           "thermostats": "Används för att se när vatten flödar och för att höja vattentemperaturen lite när ett rum inte blir tillräckligt varmt.",
           "pump": "Går när det finns värmebehov och stoppas om vattnet är farligt varmt.",
-          "open_rooms": "Aktivera om vatten kan flöda när alla termostater är stängda. Shunten justeras då hela tiden, och pumpen går så länge värme behövs."
+          "open_rooms": "Aktivera om vatten kan flöda när alla termostater är stängda. Shunten justeras då hela tiden, och pumpen går så länge värme behövs.",
+          "heat_source": "På när värmepumpen eller pannan värmer vatten till huset, men inte när den gör tappvarmvatten. Shunten behåller då sitt läge när värmekällan är av."
         }
       },
       "curve": {
@@ -118,7 +120,7 @@
           "max_water": "Följ gränsen för ditt golv. Ett separat överhettningsskydd behövs ändå.",
           "indoor_influence": "Vid 100 % ger ett rum som är 1 °C för kallt 5 °C varmare vatten. 0 använder bara kurvan.",
           "outdoor_hours": "Huset reagerar långsamt, därför används ett glidande medelvärde. 0 använder aktuell temperatur.",
-          "heating_limit": "När utetemperaturens medelvärde är högre stängs shunten och pumpen stoppas.",
+          "heating_limit": "När utetemperaturens medelvärde över 24 timmar är högre stängs shunten och pumpen stoppas.",
           "max_boost": "En vald termostat som behöver ha ventilen öppen nästan hela tiden höjer vattentemperaturen med högst så här mycket. Termostater sänker den aldrig. 0 stänger av funktionen."
         }
       },
@@ -131,7 +133,8 @@
           "deadband": "Tillåten avvikelse",
           "water_failsafe": "När framledningssensorn är otillgänglig",
           "shelly_script": "Failsafe-skript på Shellyn",
-          "exercise_days": "Intervall för ventil- och pumpmotion"
+          "exercise_days": "Intervall för ventil- och pumpmotion",
+          "source_wait_minutes": "Väntan efter att värmekällan startat"
         },
         "data_description": {
           "running_seconds": "Tid från stängd till helt öppen. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. Kontrollera märkskylten.",
@@ -139,7 +142,8 @@
           "deadband": "Motorn står still inom detta avstånd från målet.",
           "water_failsafe": "Gäller efter 2 minuter.",
           "shelly_script": "Installerar ett skript på Shellyn som håller vattentemperaturen om Home Assistant är nere. Motorn och framledningssensorn måste sitta på samma Shelly.",
-          "exercise_days": "När ingen värme behövs körs en pump som stått still så här många dagar i en minut, och shunten öppnas lite och stängs igen. 0 stänger av funktionen."
+          "exercise_days": "När ingen värme behövs körs en pump som stått still så här många dagar i en minut, och shunten öppnas lite och stängs igen. 0 stänger av funktionen.",
+          "source_wait_minutes": "Tid tills varmt vatten når shunten. Shunten står redan i rätt läge, så väntan fördröjer inte värmen. Används bara med en sensor för värmekällan."
         }
       }
     },
@@ -191,7 +195,7 @@
           "closing_seconds": "Tid från att ställdonet slås om tills ventilen är helt stängd.",
           "min_cycle_minutes": "Ventilen är helt öppen eller helt stängd minst så här länge innan värmebehovet ändrar den igen. En kort tid ger jämnast temperatur.",
           "initial_hysteresis": "Tillåten avvikelse på vardera sidan om målet under de första timmarna, och när prediktiv styrning är avstängd.",
-          "failsafe_mode": "Ventilens läge när rumstemperaturen har varit otillgänglig i 10 minuter. Öppen ventil värmer utan gräns tills sensorn är tillbaka.",
+          "failsafe_mode": "Ventilens läge när rumstemperaturen har varit otillgänglig i 30 minuter. Öppen ventil värmer utan gräns tills sensorn är tillbaka.",
           "sensor_timeout_hours": "Sensorn räknas som otillgänglig när den inte har rapporterat något på så här lång tid med öppen ventil. Öka tiden om sensorn bara rapporterar ändringar. 0 stänger av funktionen.",
           "heating_warning_hours": "Visar en varning under Reparationer när rummet behöver värme men inte har blivit 0,5 °C varmare på den här tiden. 0 stänger av funktionen.",
           "exercise_days": "En ventil som inte har rört sig på så här många dagar öppnas eller stängs några minuter så att den inte kärvar, även när termostaten är av. 0 stänger av funktionen."
@@ -227,7 +231,8 @@
           "indoor_sensor": "Innetemperatursensor (valfri)",
           "thermostats": "Termostater som shunten försörjer (valfritt)",
           "pump": "Cirkulationspump (valfri)",
-          "open_rooms": "Försörjer även rum utan termostat"
+          "open_rooms": "Försörjer även rum utan termostat",
+          "heat_source": "Värmekällan värmer (valfri)"
         },
         "data_description": {
           "water_sensor": "Ska sitta efter shunten, på röret till golvet.",
@@ -238,7 +243,8 @@
           "indoor_sensor": "Justerar kurvan när huset är för kallt eller för varmt.",
           "thermostats": "Används för att se när vatten flödar och för att höja vattentemperaturen lite när ett rum inte blir tillräckligt varmt.",
           "pump": "Går när det finns värmebehov och stoppas om vattnet är farligt varmt.",
-          "open_rooms": "Aktivera om vatten kan flöda när alla termostater är stängda. Shunten justeras då hela tiden, och pumpen går så länge värme behövs."
+          "open_rooms": "Aktivera om vatten kan flöda när alla termostater är stängda. Shunten justeras då hela tiden, och pumpen går så länge värme behövs.",
+          "heat_source": "På när värmepumpen eller pannan värmer vatten till huset, men inte när den gör tappvarmvatten. Shunten behåller då sitt läge när värmekällan är av."
         }
       },
       "curve": {
@@ -262,7 +268,7 @@
           "max_water": "Följ gränsen för ditt golv. Ett separat överhettningsskydd behövs ändå.",
           "indoor_influence": "Vid 100 % ger ett rum som är 1 °C för kallt 5 °C varmare vatten. 0 använder bara kurvan.",
           "outdoor_hours": "Huset reagerar långsamt, därför används ett glidande medelvärde. 0 använder aktuell temperatur.",
-          "heating_limit": "När utetemperaturens medelvärde är högre stängs shunten och pumpen stoppas.",
+          "heating_limit": "När utetemperaturens medelvärde över 24 timmar är högre stängs shunten och pumpen stoppas.",
           "max_boost": "En vald termostat som behöver ha ventilen öppen nästan hela tiden höjer vattentemperaturen med högst så här mycket. Termostater sänker den aldrig. 0 stänger av funktionen."
         }
       },
@@ -275,7 +281,8 @@
           "deadband": "Tillåten avvikelse",
           "water_failsafe": "När framledningssensorn är otillgänglig",
           "shelly_script": "Failsafe-skript på Shellyn",
-          "exercise_days": "Intervall för ventil- och pumpmotion"
+          "exercise_days": "Intervall för ventil- och pumpmotion",
+          "source_wait_minutes": "Väntan efter att värmekällan startat"
         },
         "data_description": {
           "running_seconds": "Tid från stängd till helt öppen. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. Kontrollera märkskylten.",
@@ -283,7 +290,8 @@
           "deadband": "Motorn står still inom detta avstånd från målet.",
           "water_failsafe": "Gäller efter 2 minuter.",
           "shelly_script": "Installerar ett skript på Shellyn som håller vattentemperaturen om Home Assistant är nere. Motorn och framledningssensorn måste sitta på samma Shelly.",
-          "exercise_days": "När ingen värme behövs körs en pump som stått still så här många dagar i en minut, och shunten öppnas lite och stängs igen. 0 stänger av funktionen."
+          "exercise_days": "När ingen värme behövs körs en pump som stått still så här många dagar i en minut, och shunten öppnas lite och stängs igen. 0 stänger av funktionen.",
+          "source_wait_minutes": "Tid tills varmt vatten når shunten. Shunten står redan i rätt läge, så väntan fördröjer inte värmen. Används bara med en sensor för värmekällan."
         }
       }
     },
@@ -431,6 +439,9 @@
           "heating_off": "Värmen avstängd",
           "sensor_fault": "Sensorfel"
         }
+      },
+      "outdoor_day": {
+        "name": "Utetemperatur, medelvärde 24 h"
       }
     },
     "switch": {

@@ -53,6 +53,10 @@ def _outdoor_average(controller: ShuntController) -> float | None:
     return None if controller.outdoor is None else round(controller.outdoor, 1)
 
 
+def _outdoor_day(controller: ShuntController) -> float | None:
+    return None if controller.outdoor_day is None else round(controller.outdoor_day, 1)
+
+
 SENSORS = (
     FloorHeatingSensorDescription(
         key="valve_state",
@@ -174,6 +178,15 @@ SHUNT_SENSORS = (
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         value_fn=_outdoor_average,
+    ),
+    FloorHeatingSensorDescription(
+        key="outdoor_day",
+        translation_key="outdoor_day",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        value_fn=_outdoor_day,
     ),
     FloorHeatingSensorDescription(
         key="indoor_correction",

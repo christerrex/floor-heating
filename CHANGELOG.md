@@ -7,6 +7,7 @@ The versions follow [semantic versioning](https://semver.org/). Before 1.0, a ne
 ### Added
 
 - *Give away surplus heat in summer*: a warm room keeps its valve open while the mixing valve gives no heat, so that circulating water carries heat to cooler rooms. Off by default. Needs a mixing valve (beta) and a pump that always runs.
+- *Heat source is heating*: with a sensor for the heat pump, the mixing valve (beta) keeps its position between short runs, avoids too hot water at the start, and does not let colder water from other circuits cool the floor.
 
 ### Fixed
 
@@ -15,7 +16,9 @@ The versions follow [semantic versioning](https://semver.org/). Before 1.0, a ne
 
 ### Changed
 
-- Documentation: how the circulation pump is controlled, and how to use a system where the pump always runs.
+- Summer or heating season is decided by the average outdoor temperature over 24 hours, so that a cool night in summer does not start the heating of the mixing valve. It is remembered over a restart.
+- The failsafe mode of a thermostat applies after 30 minutes without a room temperature, instead of 10.
+- Documentation: what decides whether it is summer, how the circulation pump is controlled, and how to use a system where the pump always runs.
 
 ## 0.7.0 (2027-01-01)
 

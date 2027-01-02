@@ -46,7 +46,7 @@
           "closing_seconds": "Aika toimilaitteen kytkemisestä siihen, että venttiili on kokonaan kiinni.",
           "min_cycle_minutes": "Venttiili pysyy kokonaan auki tai kiinni vähintään tämän ajan, ennen kuin lämmöntarve muuttaa sitä uudelleen. Lyhyt aika pitää lämpötilan tasaisimpana.",
           "initial_hysteresis": "Sallittu poikkeama tavoitteen kummallakin puolella ensimmäisten tuntien aikana ja silloin, kun ennakoiva säätö on pois päältä.",
-          "failsafe_mode": "Venttiilin asento, kun huonelämpötila on ollut 10 minuuttia poissa saatavilta. Avoin venttiili lämmittää rajatta, kunnes anturi toimii taas.",
+          "failsafe_mode": "Venttiilin asento, kun huonelämpötila on ollut 30 minuuttia poissa saatavilta. Avoin venttiili lämmittää rajatta, kunnes anturi toimii taas.",
           "sensor_timeout_hours": "Anturi katsotaan poissa olevaksi, kun se ei ole ilmoittanut mitään näin pitkään aikaan venttiilin ollessa auki. Pidennä aikaa, jos anturi ilmoittaa vain muutokset. 0 poistaa toiminnon käytöstä.",
           "heating_warning_hours": "Näyttää korjausilmoituksen, kun huone tarvitsee lämpöä mutta ei ole lämmennyt 0,5 °C tässä ajassa. 0 poistaa toiminnon käytöstä.",
           "exercise_days": "Venttiili, joka ei ole liikkunut näin moneen päivään, avataan tai suljetaan muutamaksi minuutiksi, jotta se ei juutu, myös termostaatin ollessa pois päältä. 0 poistaa toiminnon käytöstä."
@@ -83,7 +83,8 @@
           "indoor_sensor": "Sisälämpötilan anturi (valinnainen)",
           "thermostats": "Sekoitusventtiilin syöttämät termostaatit (valinnainen)",
           "pump": "Kiertovesipumppu (valinnainen)",
-          "open_rooms": "Syöttää myös huoneita, joissa ei ole termostaattia"
+          "open_rooms": "Syöttää myös huoneita, joissa ei ole termostaattia",
+          "heat_source": "Lämmönlähde lämmittää (valinnainen)"
         },
         "data_description": {
           "water_sensor": "On oltava sekoitusventtiilin jälkeen, lattiaan menevässä putkessa.",
@@ -94,7 +95,8 @@
           "indoor_sensor": "Säätää käyrää, kun talo on liian kylmä tai liian lämmin.",
           "thermostats": "Näistä nähdään, milloin vesi virtaa, ja niiden avulla veden lämpötilaa nostetaan hieman, kun huone ei lämpene tarpeeksi.",
           "pump": "Käy, kun lämpöä tarvitaan, ja pysähtyy, jos vesi on vaarallisen kuumaa.",
-          "open_rooms": "Ota käyttöön, jos vesi voi virrata, kun kaikki termostaatit ovat kiinni. Venttiiliä säädetään silloin koko ajan, ja pumppu käy niin kauan kuin lämpöä tarvitaan."
+          "open_rooms": "Ota käyttöön, jos vesi voi virrata, kun kaikki termostaatit ovat kiinni. Venttiiliä säädetään silloin koko ajan, ja pumppu käy niin kauan kuin lämpöä tarvitaan.",
+          "heat_source": "Päällä, kun lämpöpumppu tai kattila lämmittää talon vettä, mutta ei käyttöveden lämmityksen aikana. Venttiili säilyttää silloin asentonsa, kun lämmönlähde on pois päältä."
         }
       },
       "curve": {
@@ -118,7 +120,7 @@
           "max_water": "Noudata lattiasi rajaa. Erillinen ylikuumenemissuoja tarvitaan silti.",
           "indoor_influence": "Arvolla 100 % yhden asteen liian kylmä huone antaa 5 °C lämpimämpää vettä. 0 käyttää vain käyrää.",
           "outdoor_hours": "Talo reagoi hitaasti, joten käytetään liukuvaa keskiarvoa. 0 käyttää nykyistä lämpötilaa.",
-          "heating_limit": "Kun ulkolämpötilan keskiarvo on korkeampi, venttiili suljetaan ja pumppu pysäytetään.",
+          "heating_limit": "Kun ulkolämpötilan 24 tunnin keskiarvo on korkeampi, venttiili suljetaan ja pumppu pysäytetään.",
           "max_boost": "Valittu termostaatti, jonka venttiilin on oltava auki lähes koko ajan, nostaa veden lämpötilaa enintään tämän verran. Termostaatit eivät koskaan laske sitä. 0 poistaa toiminnon käytöstä."
         }
       },
@@ -131,7 +133,8 @@
           "deadband": "Sallittu poikkeama",
           "water_failsafe": "Kun menoveden anturi ei ole saatavilla",
           "shelly_script": "Varmistusskripti Shellyssä",
-          "exercise_days": "Venttiilin ja pumpun liikuttelun väli"
+          "exercise_days": "Venttiilin ja pumpun liikuttelun väli",
+          "source_wait_minutes": "Odotus lämmönlähteen käynnistymisen jälkeen"
         },
         "data_description": {
           "running_seconds": "Aika suljetusta täysin auki. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. Tarkista tyyppikilvestä.",
@@ -139,7 +142,8 @@
           "deadband": "Moottori pysyy paikallaan, kun poikkeama tavoitteesta on tätä pienempi.",
           "water_failsafe": "Tulee voimaan 2 minuutin kuluttua.",
           "shelly_script": "Asentaa Shellyyn skriptin, joka pitää veden lämpötilan, jos Home Assistant ei toimi. Moottorin ja menoveden anturin on oltava samassa Shellyssä.",
-          "exercise_days": "Kun lämpöä ei tarvita, näin monta päivää seisonutta pumppua käytetään minuutin ajan, ja sekoitusventtiiliä avataan hieman ja se suljetaan taas. 0 poistaa toiminnon käytöstä."
+          "exercise_days": "Kun lämpöä ei tarvita, näin monta päivää seisonutta pumppua käytetään minuutin ajan, ja sekoitusventtiiliä avataan hieman ja se suljetaan taas. 0 poistaa toiminnon käytöstä.",
+          "source_wait_minutes": "Aika, jossa kuuma vesi saavuttaa venttiilin. Venttiili on jo oikeassa asennossa, joten odotus ei viivästytä lämpöä. Käytetään vain lämmönlähteen anturin kanssa."
         }
       }
     },
@@ -191,7 +195,7 @@
           "closing_seconds": "Aika toimilaitteen kytkemisestä siihen, että venttiili on kokonaan kiinni.",
           "min_cycle_minutes": "Venttiili pysyy kokonaan auki tai kiinni vähintään tämän ajan, ennen kuin lämmöntarve muuttaa sitä uudelleen. Lyhyt aika pitää lämpötilan tasaisimpana.",
           "initial_hysteresis": "Sallittu poikkeama tavoitteen kummallakin puolella ensimmäisten tuntien aikana ja silloin, kun ennakoiva säätö on pois päältä.",
-          "failsafe_mode": "Venttiilin asento, kun huonelämpötila on ollut 10 minuuttia poissa saatavilta. Avoin venttiili lämmittää rajatta, kunnes anturi toimii taas.",
+          "failsafe_mode": "Venttiilin asento, kun huonelämpötila on ollut 30 minuuttia poissa saatavilta. Avoin venttiili lämmittää rajatta, kunnes anturi toimii taas.",
           "sensor_timeout_hours": "Anturi katsotaan poissa olevaksi, kun se ei ole ilmoittanut mitään näin pitkään aikaan venttiilin ollessa auki. Pidennä aikaa, jos anturi ilmoittaa vain muutokset. 0 poistaa toiminnon käytöstä.",
           "heating_warning_hours": "Näyttää korjausilmoituksen, kun huone tarvitsee lämpöä mutta ei ole lämmennyt 0,5 °C tässä ajassa. 0 poistaa toiminnon käytöstä.",
           "exercise_days": "Venttiili, joka ei ole liikkunut näin moneen päivään, avataan tai suljetaan muutamaksi minuutiksi, jotta se ei juutu, myös termostaatin ollessa pois päältä. 0 poistaa toiminnon käytöstä."
@@ -227,7 +231,8 @@
           "indoor_sensor": "Sisälämpötilan anturi (valinnainen)",
           "thermostats": "Sekoitusventtiilin syöttämät termostaatit (valinnainen)",
           "pump": "Kiertovesipumppu (valinnainen)",
-          "open_rooms": "Syöttää myös huoneita, joissa ei ole termostaattia"
+          "open_rooms": "Syöttää myös huoneita, joissa ei ole termostaattia",
+          "heat_source": "Lämmönlähde lämmittää (valinnainen)"
         },
         "data_description": {
           "water_sensor": "On oltava sekoitusventtiilin jälkeen, lattiaan menevässä putkessa.",
@@ -238,7 +243,8 @@
           "indoor_sensor": "Säätää käyrää, kun talo on liian kylmä tai liian lämmin.",
           "thermostats": "Näistä nähdään, milloin vesi virtaa, ja niiden avulla veden lämpötilaa nostetaan hieman, kun huone ei lämpene tarpeeksi.",
           "pump": "Käy, kun lämpöä tarvitaan, ja pysähtyy, jos vesi on vaarallisen kuumaa.",
-          "open_rooms": "Ota käyttöön, jos vesi voi virrata, kun kaikki termostaatit ovat kiinni. Venttiiliä säädetään silloin koko ajan, ja pumppu käy niin kauan kuin lämpöä tarvitaan."
+          "open_rooms": "Ota käyttöön, jos vesi voi virrata, kun kaikki termostaatit ovat kiinni. Venttiiliä säädetään silloin koko ajan, ja pumppu käy niin kauan kuin lämpöä tarvitaan.",
+          "heat_source": "Päällä, kun lämpöpumppu tai kattila lämmittää talon vettä, mutta ei käyttöveden lämmityksen aikana. Venttiili säilyttää silloin asentonsa, kun lämmönlähde on pois päältä."
         }
       },
       "curve": {
@@ -262,7 +268,7 @@
           "max_water": "Noudata lattiasi rajaa. Erillinen ylikuumenemissuoja tarvitaan silti.",
           "indoor_influence": "Arvolla 100 % yhden asteen liian kylmä huone antaa 5 °C lämpimämpää vettä. 0 käyttää vain käyrää.",
           "outdoor_hours": "Talo reagoi hitaasti, joten käytetään liukuvaa keskiarvoa. 0 käyttää nykyistä lämpötilaa.",
-          "heating_limit": "Kun ulkolämpötilan keskiarvo on korkeampi, venttiili suljetaan ja pumppu pysäytetään.",
+          "heating_limit": "Kun ulkolämpötilan 24 tunnin keskiarvo on korkeampi, venttiili suljetaan ja pumppu pysäytetään.",
           "max_boost": "Valittu termostaatti, jonka venttiilin on oltava auki lähes koko ajan, nostaa veden lämpötilaa enintään tämän verran. Termostaatit eivät koskaan laske sitä. 0 poistaa toiminnon käytöstä."
         }
       },
@@ -275,7 +281,8 @@
           "deadband": "Sallittu poikkeama",
           "water_failsafe": "Kun menoveden anturi ei ole saatavilla",
           "shelly_script": "Varmistusskripti Shellyssä",
-          "exercise_days": "Venttiilin ja pumpun liikuttelun väli"
+          "exercise_days": "Venttiilin ja pumpun liikuttelun väli",
+          "source_wait_minutes": "Odotus lämmönlähteen käynnistymisen jälkeen"
         },
         "data_description": {
           "running_seconds": "Aika suljetusta täysin auki. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. Tarkista tyyppikilvestä.",
@@ -283,7 +290,8 @@
           "deadband": "Moottori pysyy paikallaan, kun poikkeama tavoitteesta on tätä pienempi.",
           "water_failsafe": "Tulee voimaan 2 minuutin kuluttua.",
           "shelly_script": "Asentaa Shellyyn skriptin, joka pitää veden lämpötilan, jos Home Assistant ei toimi. Moottorin ja menoveden anturin on oltava samassa Shellyssä.",
-          "exercise_days": "Kun lämpöä ei tarvita, näin monta päivää seisonutta pumppua käytetään minuutin ajan, ja sekoitusventtiiliä avataan hieman ja se suljetaan taas. 0 poistaa toiminnon käytöstä."
+          "exercise_days": "Kun lämpöä ei tarvita, näin monta päivää seisonutta pumppua käytetään minuutin ajan, ja sekoitusventtiiliä avataan hieman ja se suljetaan taas. 0 poistaa toiminnon käytöstä.",
+          "source_wait_minutes": "Aika, jossa kuuma vesi saavuttaa venttiilin. Venttiili on jo oikeassa asennossa, joten odotus ei viivästytä lämpöä. Käytetään vain lämmönlähteen anturin kanssa."
         }
       }
     },
@@ -431,6 +439,9 @@
           "heating_off": "Lämmitys pois",
           "sensor_fault": "Anturivika"
         }
+      },
+      "outdoor_day": {
+        "name": "Ulkolämpötila, 24 h keskiarvo"
       }
     },
     "switch": {

@@ -43,7 +43,14 @@ URGENT_PAUSE = 15.0
 MIN_LEARNING_STEP = 0.02
 # After this many openings with almost no effect, there is no hot water to mix in.
 MAX_POOR_RESPONSES = 3
-# Then one more step is tried this often.
+# When the heat source has been off for this long, closing the valve is tried.
+PROBE_AFTER = 1200.0
+# Time for the water to settle after that, and the change (°C) that counts.
+PROBE_SETTLE = 120.0
+PROBE_CHANGE = 0.4
+# When closing did not help, it is not tried again for this long, to spare the motor.
+PROBE_RETRY = 21600.0
+# Without hot water, one more step is tried this often.
 RETRY_SECONDS = 900.0
 
 
@@ -176,10 +183,31 @@ class MixingControl:
         seconds = (min(self._travel, 1.0) + OVERRUN) * self._running
         return -min(max(seconds, MIN_PULSE), MAX_PULSE)
 
+    def move_to(self, position: float) -> float:
+        """Return the next pulse towards a position, 0 when it is reached."""
+        seconds = (position - self.position) * self._running
+        if abs(seconds) < MIN_PULSE:
+            return 0.0
+        return math.copysign(min(abs(seconds), MAX_PULSE), seconds)
+
     def regulate(
-        self, now: float, water: float, target: float, maximum: float
+        self,
+        now: float,
+        water: float,
+        target: float,
+        maximum: float,
+        *,
+        may_open: bool = True,
     ) -> float:
-        """Return the next pulse in seconds, negative for closing, 0 for none."""
+        """Return the next pulse in seconds, negative for closing, 0 for none.
+
+        With `may_open` False, the hot water is known to be missing or not there yet.
+        Nothing is then learned from the temperature, which changes by itself.
+        """
+        if not may_open:
+            self._last_move = self._end_try = None
+            self._poor_responses = 0
+            self._starved_at = None
         too_hot = water > maximum
         ready_at = self._ready_at
         if too_hot:
@@ -191,6 +219,8 @@ class MixingControl:
 
         error = target - water
         if abs(error) <= self._deadband and not too_hot:
+            return 0.0
+        if error > 0 and not may_open:
             return 0.0
         if error > 0 and self._waits_for_heat(now, water):
             return 0.0
@@ -266,3 +296,94 @@ class MixingControl:
             self._poor_responses = MAX_POOR_RESPONSES - 1
             return False
         return True
+
+
+class HeatSourceControl:
+    """Adapt the control to a heat source that runs in short periods.
+
+    The valve keeps its position while the source is off, so the right amount of hot
+    water flows as soon as it starts again. Without this, the valve would open more and
+    more during the pause, and let through too hot water afterwards.
+
+    During a long pause, water from another circuit may be colder than the floor. Only
+    the supply temperature is known, so the valve is closed as a test: if the water gets
+    colder, the other circuit was warmer than the floor, and the valve opens again.
+    """
+
+    def __init__(self, control: MixingControl, wait: float) -> None:
+        """Initialise with the time from start until hot water has arrived."""
+        self._control = control
+        self._wait = wait
+        self._heating: bool | None = None
+        self._since = -math.inf
+        self._resume: float | None = None  # Position before the valve was closed
+        self._before = 0.0
+        self._judge_at: float | None = None
+        self._rejected = False
+        self._next_probe = -math.inf
+
+    @property
+    def paused(self) -> bool:
+        """Return whether the heat source is known to be off."""
+        return self._heating is False
+
+    @property
+    def shut_off(self) -> bool:
+        """Return whether the valve is closed because other water is too cold."""
+        return self.paused and self._resume is not None and not self._rejected
+
+    def update(self, now: float, heating: bool | None) -> None:
+        """Receive whether the source is heating, None if it is not known."""
+        if heating == self._heating:
+            return
+        # After a start of Home Assistant, a running source is assumed to be warm.
+        known = self._heating is not None
+        self._heating = heating
+        self._since = now if known or not heating else -math.inf
+        self._judge_at = None
+        self._rejected = False
+
+    def regulate(
+        self, now: float, water: float, target: float, maximum: float
+    ) -> float:
+        """Return the next pulse of the valve."""
+        control = self._control
+        elapsed = now - self._since
+        too_hot = water > maximum
+        if (
+            self.paused
+            and not too_hot
+            and elapsed >= PROBE_AFTER
+            and (now >= self._next_probe or self._resume is not None)
+        ):
+            return self._probe(now, water)
+        if self._resume is not None and not too_hot:
+            # Hot water is on its way: go back to where the valve was.
+            if pulse := control.move_to(self._resume):
+                return pulse
+            self._resume = None
+        arrived = not self.paused and (self._heating is None or elapsed >= self._wait)
+        return control.regulate(now, water, target, maximum, may_open=arrived)
+
+    def _probe(self, now: float, water: float) -> float:
+        """Close the valve, and open it again if that makes the water colder."""
+        control = self._control
+        if self._rejected:
+            if self._resume is None:
+                return 0.0
+            if pulse := control.move_to(self._resume):
+                return pulse
+            self._resume = None
+            return 0.0
+        if self._resume is None:
+            self._resume, self._before = control.position, water
+        if pulse := control.close():
+            return pulse
+        if self._judge_at is None:
+            self._judge_at = now + PROBE_SETTLE
+        elif now >= self._judge_at:
+            self._judge_at = math.inf  # Only judged once
+            if water <= self._before - PROBE_CHANGE:
+                self._rejected = True
+                self._next_probe = now + PROBE_RETRY
+        return 0.0

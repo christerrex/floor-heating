@@ -154,7 +154,7 @@ async def test_buttons(zone):
 async def test_sensor_failure(zone, hass):
     await zone.setup(20.0)
     await zone.set_temp("unavailable")
-    await zone.advance(minutes=9)
+    await zone.advance(minutes=29)
     assert zone.is_open
     await zone.advance(minutes=1)
     assert (zone.is_open, zone.reason) == (False, "sensor_fault")
@@ -169,7 +169,7 @@ async def test_sensor_failure(zone, hass):
 async def test_failsafe_open(zone):
     await zone.setup(23.0, failsafe_mode="open")
     await zone.set_temp("unavailable")
-    await zone.advance(minutes=9)
+    await zone.advance(minutes=29)
     assert not zone.is_open
     await zone.advance(minutes=1)
     assert (zone.is_open, zone.reason) == (True, "sensor_fault")
@@ -194,7 +194,7 @@ async def test_failsafe_open(zone):
 async def test_failsafe_open_when_sensor_never_appears(zone):
     await zone.setup(None, failsafe_mode="open")
     assert (zone.is_open, zone.reason) == (False, "waiting_for_sensor")
-    await zone.advance(minutes=10)
+    await zone.advance(minutes=30)
     assert (zone.is_open, zone.reason) == (True, "sensor_fault")
 
 
@@ -205,7 +205,7 @@ async def test_failsafe_defaults_to_closed_for_existing_entries(zone, hass):
     hass.config_entries.async_update_entry(zone.entry, options=options)
     assert await hass.config_entries.async_reload(zone.entry.entry_id)
     await zone.set_temp("unavailable")
-    await zone.advance(minutes=10)
+    await zone.advance(minutes=30)
     assert (zone.is_open, zone.reason) == (False, "sensor_fault")
 
 

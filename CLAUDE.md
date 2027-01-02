@@ -9,6 +9,7 @@ Everything needed to continue working on this project in a new session.
 - Run `scripts/check.sh` after every change. Report failures honestly, and do not loosen a test to make it pass without understanding why it failed.
 - Do not commit, push or publish unless the user asks.
 - Keep `requirements` in `manifest.json` empty.
+- The repository is **public**. Never write names of the user's entities, addresses, places or e-mail in it.
 
 ## What this is
 
@@ -22,7 +23,7 @@ What the user has asked for, in order of priority:
 4. Comfort cycles open the valve at intervals, so that the floor is not cold in a warm room.
 5. Manual opening and closing for a time. Adjustable time for full opening and closing.
 6. Failsafe mode, open or closed, when the temperature is unavailable.
-7. Mixing valve (shunt) with a heating curve. The user has an **ESBE ARA600 3-point motor on a Shelly 2PM** (two relays), and **only the supply sensor** (DS18B20) on a **Shelly Plus Add-on**. The outdoor sensor comes from elsewhere, so the script on the Shelly does not know the outdoor temperature. Pump and indoor sensor are optional. It **also supplies rooms without thermostats**: thermostats may only *raise* the water temperature, by a couple of degrees, and never lower it. The indoor sensor may do both. The user's **circulation pump always runs, also in summer**, to move surplus heat from the upper floor to the basement, and is not controlled by Home Assistant. There are thermostats on the upper floor; the summer function *surplus heat* is made for this house.
+7. Mixing valve (shunt) with a heating curve. The user has an **ESBE ARA600 3-point motor on a Shelly 2PM** (two relays), and **only the supply sensor** (DS18B20) on a **Shelly Plus Add-on**. The outdoor sensor comes from elsewhere, so the script on the Shelly does not know the outdoor temperature. Pump and indoor sensor are optional. It **also supplies rooms without thermostats**: thermostats may only *raise* the water temperature, by a couple of degrees, and never lower it. The indoor sensor may do both. The user's **circulation pump always runs, also in summer**, to move surplus heat from the upper floor to the basement, and is not controlled by Home Assistant. There are thermostats on the upper floor; the summer function *surplus heat* is made for this house. The heat source is a **heat pump without a buffer tank** that runs 15 to 25 minutes at a time at 0 °C outdoors. Another circuit with radiators in cool rooms always circulates, so colder water can come from there. The user has a `binary_sensor` that is on when it heats the house, and off when it makes tap water.
 8. No safety risks, crashes or waste of resources in Home Assistant.
 
 ## Files
@@ -40,7 +41,7 @@ What the user has asked for, in order of priority:
 | `.../config_flow.py`, `const.py`, `compat.py` | Settings, defaults and limits, `probatio`/`voluptuous`. |
 | `.../translations/en.json`, `sv.json`, `fi.json` | User interface texts. English is the source. |
 | `.../services.yaml`, `icons.json` | Actions, icons. |
-| `tests/` | `test_predictor` (model in 4 simulated rooms), `test_thermostat`, `test_config_flow`, `test_robustness` (faults, load, random events), `test_translations` (all languages complete), `test_icon`, `test_surplus` (circulation in summer), `test_mixing` (curve and control), `test_shunt` (mixing valve in Home Assistant), `test_together` (thermostat, room and mixing valve), `test_shelly_script` (the script in a JavaScript engine), `test_shelly_install`. `plants.py` simulates the mixing valve, `test_simulation` (whole integration). `rooms.py` is the room simulator. |
+| `tests/` | `test_predictor` (model in 4 simulated rooms), `test_thermostat`, `test_config_flow`, `test_robustness` (faults, load, random events), `test_translations` (all languages complete), `test_icon`, `test_surplus` (circulation in summer), `test_heat_source` (heat pump in short runs), `test_mixing` (curve and control), `test_shunt` (mixing valve in Home Assistant), `test_together` (thermostat, room and mixing valve), `test_shelly_script` (the script in a JavaScript engine), `test_shelly_install`. `plants.py` simulates the mixing valve, `test_simulation` (whole integration). `rooms.py` is the room simulator. |
 | `docs/DESIGN.md` | Model, formulas, control rules, simulation results. |
 | `.../brand/` | The icon as PNG, rendered from `docs/images/icon.svg` by `scripts/render_icon.py`. |
 | `.github/workflows/tests.yml` | Runs `scripts/check.sh`, and `scripts/check_newest.sh` every week. |
@@ -86,6 +87,7 @@ The first run of `check.sh` downloads about 1.3 GB to `~/.cache/golv-termostat`.
 - The outdoor temperature was tested and rejected: it improved the result by at most 0.01 °C. See `docs/DESIGN.md`.
 - A mixing valve is a config entry with `type: shunt`. Entries without a type are thermostats.
 - The mixing valve measures time with `time.monotonic()`. Never let both relays be on, never make a pulse longer than `MAX_PULSE` (the relay timer in the README depends on it), and always stop the motor when unloading.
+- With a heat source sensor, never open or learn while the source is off (`HeatSourceControl`). The position from the last run is the best guess for the next one.
 - The mixing valve informs its thermostats with `set_supply`. Never let a thermostat learn from, or keep a valve open for, water whose state is unknown or too old.
 - Exercise of valves and pump uses real time in `shunt_controller.py`, unlike everything else there. Pump and mixing valve must never be exercised at the same time.
 - The failsafe script: change `shelly/shunt_failsafe.js`, never the copy on the Shelly. It must be plain old JavaScript in ASCII, one setting per line in `CONFIG`, and comments only with `//`. Home Assistant reinstalls it when its fingerprint changes.
@@ -116,7 +118,7 @@ The first run of `check.sh` downloads about 1.3 GB to `~/.cache/golv-termostat`.
 
 ## Status
 
-Done: everything above. 278 tests pass on Home Assistant 2026.10.4 and 276 on 2026.1.2, which does not support included icons.
+Done: everything above. 298 tests pass on Home Assistant 2026.10.4 and 296 on 2026.1.2, which does not support included icons.
 
 Not done:
 

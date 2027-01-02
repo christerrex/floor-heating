@@ -174,6 +174,36 @@ async def test_summer(plant):
     assert (plant.shunt.position, plant.is_on(PUMP)) == (0, False)
 
 
+async def test_cool_summer_night_is_still_summer(plant, hass):
+    """The curve follows the night, but the season does not."""
+    await plant.setup(outdoor=20.0)
+
+    async def hours(count, temperature):
+        plant.set(OUTDOOR, temperature)
+        for _ in range(count * 60):
+            plant.freezer.tick(timedelta(minutes=1))
+            async_fire_time_changed(hass)
+            await hass.async_block_till_done()
+
+    for _ in range(3):
+        await hours(8, 12.0)
+        assert float(plant.state("average_outdoor_temperature")) < 12.5
+        assert plant.status == "no_heating_needed"
+        await hours(16, 23.0)
+    day = float(plant.state("outdoor_temperature_24_h_average"))
+    assert 17 < day < 22
+
+    # Between the limits, the season is remembered over a restart.
+    await hours(24, 14.5)
+    assert 16 < float(plant.state("outdoor_temperature_24_h_average")) < 17
+    assert plant.status == "no_heating_needed"
+    assert await hass.config_entries.async_reload(plant.entry.entry_id)
+    await hours(1, 16.5)
+    assert plant.status == "no_heating_needed"
+    await hours(48, 8.0)
+    assert plant.status != "no_heating_needed"
+
+
 async def skip(plant, **delta):
     """Let days pass without moving anything."""
     plant.freezer.tick(timedelta(**delta))
@@ -265,7 +295,7 @@ async def test_rooms_without_thermostat_always_get_heat(plant):
     assert plant.status == "regulating"
     assert abs(plant.shunt.water - 36.5) < 1
     plant.set(OUTDOOR, 20)
-    plant.controller._outdoor_hours = 0
+    plant.controller._outdoor_hours = plant.controller._season_hours = 0
     await plant.run(200)
     assert not plant.is_on(PUMP)
 
@@ -296,6 +326,7 @@ async def test_thermostats_only_raise_the_temperature(plant, hass, freezer):
     assert await target_with(1.0) == pytest.approx(curve + 2, abs=0.1)
     assert plant.state("boost_from_thermostats") == "2.0"
     # Not in summer, when no water is heated.
+    plant.controller._season_hours = 2
     plant.set(OUTDOOR, 30.0)
     assert await target_with(1.0, hours=12) == 21.5
     assert plant.state("boost_from_thermostats") == "0.0"

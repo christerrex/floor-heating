@@ -19,7 +19,7 @@ Assessment of version 0.7.0, made in January 2027 with Home Assistant 2026.10.4 
 
 | Event | What happens |
 | --- | --- |
-| Sensor unavailable, or not a number | The last temperature is used for 10 minutes, then the failsafe mode applies. |
+| Sensor unavailable, or not a number | The last temperature is used for 30 minutes, then the failsafe mode applies. |
 | Sensor reports an error code, such as -127 or 85 °C | Readings outside -40 to 60 °C count as unavailable. |
 | Sensor frozen at a low value | If the valve has been open for 6 hours (adjustable) without a report from the sensor, the sensor counts as unavailable until it reports again. A sensor that only reports changes can trigger this in a room that does not get warmer. |
 | The room does not get warmer although it is heated | A repair issue is shown after 48 hours (adjustable). The heating continues. |

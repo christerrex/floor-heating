@@ -37,7 +37,7 @@ The first matching rule decides the valve position:
 1. A manual command is active: as commanded.
 2. The valve has not moved for the exercise interval: the other position for the travel time and 1 minute.
 3. The thermostat is off: closed.
-4. The temperature has been unavailable for 10 minutes: the failsafe mode, closed (default) or open.
+4. The temperature has been unavailable for 30 minutes: the failsafe mode, closed (default) or open.
 5. No temperature has been received yet: unchanged.
 6. There is heat demand: open.
 7. The room gives away surplus heat: open.
@@ -122,6 +122,24 @@ In a simulation of 20 days, a motor that lost 1 s at each opening and 0.2 s at e
 Three openings in a row with less than a quarter of the expected effect mean that there is no hot water. The valve then waits for a rise of 1 °C, or 15 minutes for another attempt.
 
 In simulations with running times of 60 to 240 seconds, hot water of 45 to 70 °C and linear and quadratic valves, the water stays within 1 °C of the target after at most an hour. Full priority for the indoor sensor does not cause oscillation in any of the four simulated houses.
+
+### Heat source that runs in short periods
+
+With a sensor for the heat source, `HeatSourceControl` stands between the mixing valve and its normal control. Nothing is opened or learned while the source is off, or during the wait after its start. After 20 minutes off, the valve is closed as a test, because only the supply temperature is known and not the temperature of the return water or of other circuits.
+
+The simulation has a hot side without a tank, which is heated to 42 °C and falls to the temperature of another circuit within some minutes. The target is 33 °C and the return 26 °C. Average of running times of 60, 120 and 240 seconds:
+
+| Heat pump, minutes on and off | Other circuit | Largest excess | Heat to the floor | Motor, seconds per hour |
+| --- | --- | --- | --- | --- |
+| 40–90 on, 10–15 off | 28 °C | 2.3 → 1.0 °C | 7.0 → 7.0 °C | 41 → 13 |
+| 15–25 on, 20–40 off | 28 °C | 5.1 → 1.0 °C | 4.9 → 4.3 °C | 138 → 39 |
+| 15–25 on, 20–40 off | 22 °C | 5.5 → 1.0 °C | 3.2 → 3.2 °C | 172 → 185 |
+| 12–18 on, 90–180 off | 28 °C | 5.2 → 1.0 °C | 2.9 → 1.9 °C | 152 → 35 |
+| 12–18 on, 90–180 off | 22 °C | 5.5 → 1.0 °C | −1.7 → 0.9 °C | 141 → 71 |
+
+Heat to the floor is the average of the supply temperature minus the return temperature. It is negative when the floor is cooled. A wait of 5 minutes gives an excess of 0.3 to 0.9 °C, but slightly less heat. A temperature sensor on the hot side was also tried and was not better than the on/off sensor.
+
+While the valve is kept closed, the thermostats are told that the water is not heated.
 
 ### Unheated water
 

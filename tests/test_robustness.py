@@ -32,7 +32,7 @@ async def test_impossible_temperature_is_a_sensor_fault(zone, value):
     await zone.setup(23.0)
     await zone.set_temp(value)
     assert not zone.is_open
-    await zone.advance(minutes=10)
+    await zone.advance(minutes=30)
     assert (zone.is_open, zone.reason) == (False, "sensor_fault")
     await zone.set_temp(20.0)
     await zone.advance(minutes=10)
@@ -45,7 +45,7 @@ async def test_frozen_sensor_does_not_heat_forever(zone, hass):
     assert zone.is_open
     for _ in range(3):
         await zone.advance(minutes=30)
-    await zone.advance(minutes=10)
+    await zone.advance(minutes=30)
     assert (zone.is_open, zone.reason) == (False, "sensor_fault")
     # It stays closed until the sensor reports, even if the value is the same.
     await zone.advance(hours=12)

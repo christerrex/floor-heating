@@ -46,7 +46,7 @@
           "closing_seconds": "Time from switching the actuator until the valve is fully closed.",
           "min_cycle_minutes": "The valve stays fully open or fully closed at least this long before heat demand moves it again. A short time gives the most even temperature.",
           "initial_hysteresis": "Accepted deviation on each side of the target during the first hours, and whenever predictive control is turned off.",
-          "failsafe_mode": "Valve position when the room temperature has been unavailable for 10 minutes. Open heats without a limit until the sensor is back.",
+          "failsafe_mode": "Valve position when the room temperature has been unavailable for 30 minutes. Open heats without a limit until the sensor is back.",
           "sensor_timeout_hours": "The sensor counts as unavailable when it has not reported anything for this long while the valve has been open. Increase it if the sensor only reports changes. 0 turns it off.",
           "heating_warning_hours": "Shows a repair issue when the room needs heat but has not become 0.5 °C warmer in this time. 0 turns it off.",
           "exercise_days": "A valve that has not moved for this many days is opened or closed for a few minutes so that it does not seize, also when the thermostat is off. 0 turns it off."
@@ -83,7 +83,8 @@
           "indoor_sensor": "Indoor temperature sensor (optional)",
           "thermostats": "Thermostats supplied by the mixing valve (optional)",
           "pump": "Circulation pump (optional)",
-          "open_rooms": "Also supplies rooms without a thermostat"
+          "open_rooms": "Also supplies rooms without a thermostat",
+          "heat_source": "Heat source is heating (optional)"
         },
         "data_description": {
           "water_sensor": "Must be after the mixing valve, on the pipe to the floor.",
@@ -94,7 +95,8 @@
           "indoor_sensor": "Adjusts the curve when the house is too cold or too warm.",
           "thermostats": "Used to see when water flows, and to raise the water temperature a little when a room does not get warm enough.",
           "pump": "Runs when there is heat demand, and stops if the water is dangerously hot.",
-          "open_rooms": "Turn this on if water can flow when all thermostats are closed. The valve is then always adjusted, and the pump runs as long as heating is needed."
+          "open_rooms": "Turn this on if water can flow when all thermostats are closed. The valve is then always adjusted, and the pump runs as long as heating is needed.",
+          "heat_source": "On while the heat pump or boiler heats the water for the house, but not while it makes tap water. The valve then keeps its position when the heat source is off."
         }
       },
       "curve": {
@@ -118,7 +120,7 @@
           "max_water": "Follow the limit of your floor. A separate overheating protection is still needed.",
           "indoor_influence": "At 100 %, a room that is 1 °C too cold gives 5 °C warmer water. 0 uses only the curve.",
           "outdoor_hours": "The house reacts slowly, so a moving average is used. 0 uses the current temperature.",
-          "heating_limit": "When the average outdoor temperature is higher, the valve closes and the pump stops.",
+          "heating_limit": "When the average outdoor temperature over 24 hours is higher, the valve closes and the pump stops.",
           "max_boost": "A selected thermostat that needs its valve open almost all the time raises the water temperature by at most this much. Thermostats never lower it. 0 turns it off."
         }
       },
@@ -131,7 +133,8 @@
           "deadband": "Accepted deviation",
           "water_failsafe": "When the supply sensor is unavailable",
           "shelly_script": "Failsafe script on the Shelly",
-          "exercise_days": "Valve and pump exercise interval"
+          "exercise_days": "Valve and pump exercise interval",
+          "source_wait_minutes": "Wait after the heat source starts"
         },
         "data_description": {
           "running_seconds": "Time from closed to fully open. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. Check the label.",
@@ -139,7 +142,8 @@
           "deadband": "The motor stands still within this distance from the target.",
           "water_failsafe": "Applies after 2 minutes.",
           "shelly_script": "Installs a script on the Shelly that keeps the water temperature if Home Assistant is down. The motor and the supply sensor must be on the same Shelly.",
-          "exercise_days": "When no heat is needed, a pump that has stood still for this many days runs for a minute, and the mixing valve is opened a little and closed again. 0 turns it off."
+          "exercise_days": "When no heat is needed, a pump that has stood still for this many days runs for a minute, and the mixing valve is opened a little and closed again. 0 turns it off.",
+          "source_wait_minutes": "Time until hot water reaches the valve. The valve already has the right position, so the wait does not delay the heat. Only used with a sensor for the heat source."
         }
       }
     },
@@ -191,7 +195,7 @@
           "closing_seconds": "Time from switching the actuator until the valve is fully closed.",
           "min_cycle_minutes": "The valve stays fully open or fully closed at least this long before heat demand moves it again. A short time gives the most even temperature.",
           "initial_hysteresis": "Accepted deviation on each side of the target during the first hours, and whenever predictive control is turned off.",
-          "failsafe_mode": "Valve position when the room temperature has been unavailable for 10 minutes. Open heats without a limit until the sensor is back.",
+          "failsafe_mode": "Valve position when the room temperature has been unavailable for 30 minutes. Open heats without a limit until the sensor is back.",
           "sensor_timeout_hours": "The sensor counts as unavailable when it has not reported anything for this long while the valve has been open. Increase it if the sensor only reports changes. 0 turns it off.",
           "heating_warning_hours": "Shows a repair issue when the room needs heat but has not become 0.5 °C warmer in this time. 0 turns it off.",
           "exercise_days": "A valve that has not moved for this many days is opened or closed for a few minutes so that it does not seize, also when the thermostat is off. 0 turns it off."
@@ -227,7 +231,8 @@
           "indoor_sensor": "Indoor temperature sensor (optional)",
           "thermostats": "Thermostats supplied by the mixing valve (optional)",
           "pump": "Circulation pump (optional)",
-          "open_rooms": "Also supplies rooms without a thermostat"
+          "open_rooms": "Also supplies rooms without a thermostat",
+          "heat_source": "Heat source is heating (optional)"
         },
         "data_description": {
           "water_sensor": "Must be after the mixing valve, on the pipe to the floor.",
@@ -238,7 +243,8 @@
           "indoor_sensor": "Adjusts the curve when the house is too cold or too warm.",
           "thermostats": "Used to see when water flows, and to raise the water temperature a little when a room does not get warm enough.",
           "pump": "Runs when there is heat demand, and stops if the water is dangerously hot.",
-          "open_rooms": "Turn this on if water can flow when all thermostats are closed. The valve is then always adjusted, and the pump runs as long as heating is needed."
+          "open_rooms": "Turn this on if water can flow when all thermostats are closed. The valve is then always adjusted, and the pump runs as long as heating is needed.",
+          "heat_source": "On while the heat pump or boiler heats the water for the house, but not while it makes tap water. The valve then keeps its position when the heat source is off."
         }
       },
       "curve": {
@@ -262,7 +268,7 @@
           "max_water": "Follow the limit of your floor. A separate overheating protection is still needed.",
           "indoor_influence": "At 100 %, a room that is 1 °C too cold gives 5 °C warmer water. 0 uses only the curve.",
           "outdoor_hours": "The house reacts slowly, so a moving average is used. 0 uses the current temperature.",
-          "heating_limit": "When the average outdoor temperature is higher, the valve closes and the pump stops.",
+          "heating_limit": "When the average outdoor temperature over 24 hours is higher, the valve closes and the pump stops.",
           "max_boost": "A selected thermostat that needs its valve open almost all the time raises the water temperature by at most this much. Thermostats never lower it. 0 turns it off."
         }
       },
@@ -275,7 +281,8 @@
           "deadband": "Accepted deviation",
           "water_failsafe": "When the supply sensor is unavailable",
           "shelly_script": "Failsafe script on the Shelly",
-          "exercise_days": "Valve and pump exercise interval"
+          "exercise_days": "Valve and pump exercise interval",
+          "source_wait_minutes": "Wait after the heat source starts"
         },
         "data_description": {
           "running_seconds": "Time from closed to fully open. ESBE ARA651: 60 s, ARA661: 120 s, ARA671: 240 s. Check the label.",
@@ -283,7 +290,8 @@
           "deadband": "The motor stands still within this distance from the target.",
           "water_failsafe": "Applies after 2 minutes.",
           "shelly_script": "Installs a script on the Shelly that keeps the water temperature if Home Assistant is down. The motor and the supply sensor must be on the same Shelly.",
-          "exercise_days": "When no heat is needed, a pump that has stood still for this many days runs for a minute, and the mixing valve is opened a little and closed again. 0 turns it off."
+          "exercise_days": "When no heat is needed, a pump that has stood still for this many days runs for a minute, and the mixing valve is opened a little and closed again. 0 turns it off.",
+          "source_wait_minutes": "Time until hot water reaches the valve. The valve already has the right position, so the wait does not delay the heat. Only used with a sensor for the heat source."
         }
       }
     },
@@ -431,6 +439,9 @@
           "heating_off": "Heating off",
           "sensor_fault": "Sensor fault"
         }
+      },
+      "outdoor_day": {
+        "name": "Outdoor temperature, 24 h average"
       }
     },
     "switch": {
