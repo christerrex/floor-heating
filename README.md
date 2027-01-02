@@ -102,7 +102,7 @@ After you raise the target, a slow floor gets close within some hours and takes 
 ![Room temperature, predicted temperature and valve openings when the target is raised from 21 to 22 °C](docs/images/raised-target.svg)
 
 1. **The target is raised.** The valve opens at once and stays open. The room hardly reacts at first, but the *predicted* temperature rises quickly, because heat is being stored in the floor.
-2. **The valve closes after 24 minutes**, although the room is only at 21.2 °C. The prediction has reached 21.6 °C and is approaching the target. From here on, short openings add the heat that is still missing.
+2. **The valve closes after 28 minutes**, although the room is only at 21.2 °C. The prediction has reached 21.7 °C and is approaching the target. From here on, short openings add the heat that is still missing.
 3. **The room arrives after about 2 hours**, at 21.9 °C, mostly with heat that was already in the floor. It levels out just below 22 °C instead of passing it.
 
 ### Compared with a fixed hysteresis
@@ -452,6 +452,7 @@ See [SECURITY.md](SECURITY.md) for the assessment of safety, security, modules a
 | The valve does not open although the room is below the target | Compare **Predicted temperature** with the target: the heat in the floor may be enough. |
 | The room never reaches the target, and **Balance opening** stays near 100 % | The floor does not give enough heat. Check that the actuators open, the water flow and the supply temperature. |
 | The heating stops for a while although the room is cold, and `control_reason` is `sensor_fault` | The sensor is unavailable or silent. If it only reports changes, increase the *Frozen sensor timeout*. |
+| The room is too cold for many hours, but the valve only opens now and then | The learned model is wrong. See if **Floor time constant** is several hours although the room reacts fast, and press **Reset learning**. Version 0.7.0 and older could learn this from a sensor that flickers between two values. |
 | The valve moves very often | That is how the temperature is kept even. Increase the minimum cycle time if the actuator is noisy or its relay wears out. |
 | The valve is open although the room is warm | See `control_reason`. It is probably a comfort cycle or manual control. |
 | Learning progress does not increase | The thermostat must be on, and the sensor and all actuators must be available. Learning also pauses when the room is more than 0.5 °C too warm, and while the mixing valve gives no heat. |

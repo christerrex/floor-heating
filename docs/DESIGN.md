@@ -69,7 +69,7 @@ The last term is the heat still to come from the floor. It is large after a long
 
 ```text
 duty = balance + (target - T_predicted) / (gain * response)      limited to 0..1
-response = max(tau / 2, 0.5 h)
+response = tau / 2, but at least 0.5 h and at most 1 h
 ```
 
 `T_predicted` changes at the rate `gain * (u - balance)`, so it approaches the target without oscillating as long as the model is reasonable.
@@ -171,9 +171,15 @@ The state and the learned model of each zone are saved 10 seconds after a valve 
 
 ## Learning
 
-Ten time constants from 0.25 to 9 h are followed in parallel. Every half hour, the temperature change during the last hour is compared with the average floor heat for each of them, with linear regression. The slope is `gain`. Old windows slowly lose weight. The time constant with the smallest error is used, if it is clearly better than the current one.
+Ten time constants from 0.25 to 9 h are followed in parallel. Every half hour, the temperature change during the last hour is compared with the average floor heat for each of them, with linear regression. The slope is `gain`. Old windows slowly lose weight. The time constant with the smallest error is used, if it is clearly better than the current one: by at least 10 %, and by 12 times the noise. At least 6 windows are needed.
 
 Windows with a change of more than 3 °C, or with a floor heat close to the average, are not used. The latter keeps the model from drifting while the temperature is steady.
+
+### What a real room taught us
+
+In version 0.7.0, a few noisy windows were enough to change the time constant. In the first room that a user measured, the floor was weak (about 0.18 °C per hour between closed and open) and the sensor flickered between two steps. The time constant was set to 6 and then 9 hours within the first day. The control then waited for heat that the floor did not have, and the room fell 0.7 °C during a night before the valve was opened fully.
+
+With the limits above, the same room falls 0.05 °C in a simulation, from the second night. The first night is partly spent with the initial hysteresis, and with a model that has seen little. `test_weak_floor_in_a_real_room` repeats it.
 
 ### Heat from something else
 
@@ -187,21 +193,21 @@ After the target has been lowered, the room is also too warm, but because of the
 
 | Floor | Outdoor | RMS deviation, steady target | Overshoot, target +1 °C | Overshoot, target +2 °C |
 | --- | --- | --- | --- | --- |
-| standard | 0 °C | 0.44 → 0.04 °C | 0.70 → 0.06 °C | 0.87 → 0.07 °C |
-| standard | 8 °C | 0.56 → 0.05 °C | 1.02 → 0.08 °C | 1.13 → 0.07 °C |
-| standard | 0 °C, sunny days, noisy sensor | 0.39 → 0.05 °C | 0.70 → 0.17 °C | 0.92 → 0.17 °C |
+| standard | 0 °C | 0.44 → 0.04 °C | 0.70 → 0.07 °C | 0.87 → 0.07 °C |
+| standard | 8 °C | 0.56 → 0.04 °C | 1.02 → 0.07 °C | 1.13 → 0.08 °C |
+| standard | 0 °C, sunny days, noisy sensor | 0.39 → 0.05 °C | 0.70 → 0.18 °C | 0.92 → 0.17 °C |
 | heavy | 0 °C | 0.43 → 0.05 °C | 0.91 → 0.08 °C | 0.98 → 0.08 °C |
 | heavy | 8 °C | 0.51 → 0.05 °C | 1.17 → 0.09 °C | 1.14 → 0.09 °C |
-| heavy | 0 °C, sunny days, noisy sensor | 0.39 → 0.09 °C | 1.01 → 0.25 °C | 0.91 → 0.22 °C |
-| light | 0 °C | 0.38 → 0.04 °C | 0.62 → 0.08 °C | 0.68 → 0.06 °C |
-| light | 8 °C | 0.49 → 0.04 °C | 0.93 → 0.10 °C | 0.97 → 0.10 °C |
-| light | 0 °C, sunny days, noisy sensor | 0.36 → 0.04 °C | 0.62 → 0.12 °C | 0.64 → 0.12 °C |
-| leaky | 0 °C | 0.39 → 0.04 °C | 0.66 → 0.07 °C | 0.80 → 0.07 °C |
+| heavy | 0 °C, sunny days, noisy sensor | 0.39 → 0.10 °C | 1.01 → 0.25 °C | 0.91 → 0.19 °C |
+| light | 0 °C | 0.38 → 0.04 °C | 0.62 → 0.08 °C | 0.68 → 0.07 °C |
+| light | 8 °C | 0.49 → 0.06 °C | 0.93 → 0.08 °C | 0.97 → 0.07 °C |
+| light | 0 °C, sunny days, noisy sensor | 0.36 → 0.04 °C | 0.62 → 0.14 °C | 0.64 → 0.12 °C |
+| leaky | 0 °C | 0.39 → 0.04 °C | 0.66 → 0.06 °C | 0.80 → 0.19 °C |
 | leaky | 8 °C | 0.55 → 0.05 °C | 0.95 → 0.09 °C | 1.21 → 0.07 °C |
-| leaky | 0 °C, sunny days, noisy sensor | 0.37 → 0.04 °C | 0.75 → 0.12 °C | 0.78 → 0.12 °C |
-| **Average** | | **0.44 → 0.05 °C** | **0.84 → 0.11 °C** | **0.92 → 0.10 °C** |
+| leaky | 0 °C, sunny days, noisy sensor | 0.37 → 0.04 °C | 0.75 → 0.11 °C | 0.78 → 0.11 °C |
+| **Average** | | **0.44 → 0.05 °C** | **0.84 → 0.11 °C** | **0.92 → 0.11 °C** |
 
-With a minimum cycle time of 10 instead of 3 minutes, the averages are 0.07, 0.14, 0.13 °C.
+With a minimum cycle time of 10 instead of 3 minutes, the averages are 0.07, 0.15, 0.15 °C.
 
 ### Other heat
 
@@ -209,10 +215,10 @@ A stove burns for 5 hours every evening for 8 days. Three days after the last fi
 
 | Stove | Learning protection | RMS deviation after the last fire | Time to 0.2 °C below the raised target |
 | --- | --- | --- | --- |
-| 1 °C per hour | No | 0.06 (0.11) °C | 2.4 (6.7) h |
-| 1 °C per hour | Yes | 0.04 (0.05) °C | 2.1 (3.7) h |
-| 2.5 °C per hour | No | 0.15 (0.23) °C | 10.3 (over 24) h |
-| 2.5 °C per hour | Yes | 0.04 (0.05) °C | 1.5 (3.0) h |
+| 1 °C per hour | No | 0.05 (0.10) °C | 2.8 (8.3) h |
+| 1 °C per hour | Yes | 0.04 (0.05) °C | 1.5 (3.1) h |
+| 2.5 °C per hour | No | 0.11 (0.15) °C | 10.2 (21.3) h |
+| 2.5 °C per hour | Yes | 0.05 (0.06) °C | 1.5 (3.0) h |
 
 Without protection, the time constant of the heavy floor was learned as 6 hours instead of 1.5. `test_stove_does_not_spoil_the_learning` repeats this experiment.
 

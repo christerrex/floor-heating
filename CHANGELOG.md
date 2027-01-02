@@ -2,23 +2,35 @@
 
 The versions follow [semantic versioning](https://semver.org/). Before 1.0, a new minor version can change how the thermostat behaves.
 
-## Unreleased
+## 0.8.0 (2027-01-02)
 
-### Added
-
-- *Give away surplus heat in summer*: a warm room keeps its valve open while the mixing valve gives no heat, so that circulating water carries heat to cooler rooms. Off by default. Needs a mixing valve (beta) and a pump that always runs.
-- *Heat source is heating*: with a sensor for the heat pump, the mixing valve (beta) keeps its position between short runs, avoids too hot water at the start, and does not let colder water from other circuits cool the floor.
+An important correction for all room thermostats, found with the first measurements from a real house. The mixing valve control is still a **beta version**.
 
 ### Fixed
 
-- Thermostats on a mixing valve learned a wrong model, and warned about insufficient heat, when they asked for heat while the mixing valve was closed for the summer.
-- The boost from thermostats built up in summer, when it has no effect.
+- **Room thermostats: heat came much too late.** A thermostat could decide from a few noisy measurements that the floor was very slow, and then wait for heat that the floor did not have. In a real room, the temperature fell 0.7 °C during a night. Another time constant is now only used when the measurements clearly support it, and the control never reacts more slowly than within 1 hour.
+- Mixing valve: its thermostats learned a wrong model, and warned about insufficient heat, when they asked for heat while the valve was closed for the summer.
+- Mixing valve: the boost from thermostats built up in summer, when it has no effect.
+- Mixing valve: between the limits for summer and heating season, a restart always gave heating season.
+
+### Added
+
+- Room thermostats: *Give away surplus heat in summer*. A warm room keeps its valve open while the mixing valve gives no heat, so that circulating water carries heat to cooler rooms. Off by default. Needs a mixing valve in this integration and a pump that always runs.
+- Mixing valve: *Heat source is heating* and *Wait after the heat source starts*. With a sensor for the heat pump, the valve keeps its position between short runs, avoids too hot water at the start, and does not let colder water from other circuits cool the floor.
+- Mixing valve: the sensor *Outdoor temperature, 24 h average*.
+- Documentation of what decides whether it is summer, how the circulation pump is controlled, and how to use a system where the pump always runs.
+- A test that repeats the measured night in the real room.
 
 ### Changed
 
-- Summer or heating season is decided by the average outdoor temperature over 24 hours, so that a cool night in summer does not start the heating of the mixing valve. It is remembered over a restart.
-- The failsafe mode of a thermostat applies after 30 minutes without a room temperature, instead of 10.
-- Documentation: what decides whether it is summer, how the circulation pump is controlled, and how to use a system where the pump always runs.
+- Room thermostats: the failsafe mode applies after 30 minutes without a room temperature, instead of 10.
+- Mixing valve: summer or heating season is decided by the average outdoor temperature over 24 hours, so that a cool night in summer does not start the heating. Before, the shorter average of the curve was used.
+
+### When you update
+
+- Settings, targets and learned values are kept. Existing entity IDs do not change.
+- Look at **Floor time constant** in every room. If it is several hours although the room reacts faster, press **Reset learning** once. The first 12 hours then use the initial hysteresis.
+- The new functions are off until you turn them on or select a sensor.
 
 ## 0.7.0 (2027-01-01)
 

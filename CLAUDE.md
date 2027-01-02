@@ -13,7 +13,7 @@ Everything needed to continue working on this project in a new session.
 
 ## What this is
 
-A Home Assistant custom integration, `smart_floor_heating` ("Smart Floor Heating Thermostat"), for hydronic floor heating with on/off valve actuators. Version **0.7.0**, MIT license, Christer Rex.
+A Home Assistant custom integration, `smart_floor_heating` ("Smart Floor Heating Thermostat"), for hydronic floor heating with on/off valve actuators. Version **0.8.0**, MIT license, Christer Rex.
 
 What the user has asked for, in order of priority:
 
@@ -80,7 +80,7 @@ The first run of `check.sh` downloads about 1.3 GB to `~/.cache/golv-termostat`.
 
 - Two-state model: floor heat `S` (0 to 1) and room temperature. `balance` is the integral part, estimated by an observer, so it does not wind up during a warm-up.
 - Hysteresis is used for the first 12 measured hours, then the valve is modulated. In simulations this gave an RMS deviation of 0.05 °C, against 0.44 °C with fixed hysteresis.
-- Ten floor time constants are fitted in parallel; the best one is used.
+- Ten floor time constants are fitted in parallel. Another one is only used with clear evidence, because a flickering sensor otherwise gives nonsense (`SWITCH_EVIDENCE`).
 - Short valve phases give a more even temperature, therefore the default minimum cycle is 3 minutes.
 - Frequent comfort cycles heat the room by themselves. They are limited by the excess temperature. This is a trade-off, not a bug.
 - Learning pauses when the room is more than 0.5 °C above the target and 3 hours afterwards, because of stoves and sunshine. A *lowered* target must not cause a pause: the first attempt did, and made later warm-ups worse.
@@ -118,12 +118,13 @@ The first run of `check.sh` downloads about 1.3 GB to `~/.cache/golv-termostat`.
 
 ## Status
 
-Done: everything above. 298 tests pass on Home Assistant 2026.10.4 and 296 on 2026.1.2, which does not support included icons.
+Done: everything above. 306 tests pass on Home Assistant 2026.10.4 and 304 on 2026.1.2, which does not support included icons.
 
 Not done:
 
-- It has **not been tested on real hardware**, only in simulations.
-- Versions 0.5.0 and 0.6.0 are pushed. Version 0.7.0 is committed and tagged locally; check with `git status` whether it has been pushed.
+- The thermostats run in the user's house since version 0.7.0. The first real night showed a fault in the learning, which is corrected but not yet confirmed there. The mixing valve has not been tested on real hardware.
+- The user puts screenshots in `screenshoots/`, which is ignored by git. Never commit them.
+- Versions 0.5.0 to 0.7.0 are pushed. Version 0.8.0 is committed and tagged locally; check with `git status` whether it has been pushed.
 - The **mixing valve control and the failsafe script are beta**, because the tests on the real Shelly are not finished. When the user confirms that they work, remove the beta marking from `README.md`, `docs/INSTALL-SHUNT.md`, `docs/SHELLY-SCRIPT.md`, `SECURITY.md` and the menu text in `translations/*.json`, and mention it in `CHANGELOG.md`. The branch is `main`. `origin` is the repository on GitHub, and the only remote. (The user's own git server was removed on request.) The links in `manifest.json` and `README.md` go to `github.com/christerrex/floor-heating`, the name that the user has chosen.
 
 Suggested to the user, but not requested:

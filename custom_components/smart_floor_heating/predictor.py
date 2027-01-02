@@ -45,6 +45,13 @@ MIN_EXCITATION = 0.05
 LEARNING_HOURS = 12.0
 # How strongly the default gain is believed, as a sum of squared deviations.
 PRIOR_INFORMATION = 0.1
+# Another time constant is only used when it explains the measurements better by this
+# many times the noise. Otherwise a few noisy windows could make a fast floor look very
+# slow, and the room would get heat much too late.
+SWITCH_EVIDENCE = 12.0
+# Noise (variance) of a sensor with steps of 0.1 °C, and the fewest windows to compare.
+MIN_NOISE = 0.0025
+MIN_WINDOWS = 6
 # A larger change in one window is caused by something else than the floor.
 MAX_WINDOW_CHANGE = 3.0
 
@@ -63,6 +70,8 @@ MAX_INNOVATION = 0.3
 # Time, at least, in which the control tries to remove a deviation. Slow floors get
 # half their time constant.
 MIN_RESPONSE_HOURS = 0.5
+# A model that is wrong must not make the control slower than this.
+MAX_RESPONSE_HOURS = 1.0
 
 
 @dataclass
@@ -232,7 +241,7 @@ class PredictiveControl:
 
     def duty(self, target: float, temp: float) -> float:
         """Return the wanted average valve opening from 0 to 1."""
-        response = max(self.tau / 2, MIN_RESPONSE_HOURS)
+        response = min(max(self.tau / 2, MIN_RESPONSE_HOURS), MAX_RESPONSE_HOURS)
         missing = target - self.settles_at(temp)
         duty = self.balance + missing / (self.gain * response)
         return min(max(duty, 0.0), 1.0)
@@ -331,7 +340,13 @@ class PredictiveControl:
             fit.add(heat, change / length)
         best = min(range(len(TAUS)), key=lambda index: self._fits[index].error)
         # Only change the time constant for a clearly better explanation.
-        if self._fits[best].error < 0.9 * active.error:
+        smallest = self._fits[best].error
+        noise = max(smallest / max(active.weight - 2, 1), MIN_NOISE)
+        if (
+            active.weight >= MIN_WINDOWS
+            and smallest < 0.9 * active.error
+            and active.error - smallest > SWITCH_EVIDENCE * noise
+        ):
             self._active = best
 
     # Control

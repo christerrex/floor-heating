@@ -1,6 +1,6 @@
 # Safety and security
 
-Assessment of version 0.7.0, made in January 2027 with Home Assistant 2026.10.4 and 2026.1.2. It is based on a code review, static analysis, automated tests and simulations. It has not been tested on real actuators and floors, and it is not a certification.
+Assessment of version 0.8.0, made in January 2027 with Home Assistant 2026.10.4 and 2026.1.2. It is based on a code review, static analysis, automated tests and simulations. The room thermostats have been in use in one real house since version 0.7.0. The mixing valve control has not been tested on real equipment. This is not a certification.
 
 **The mixing valve control, including the failsafe script for the Shelly, is a beta version.** The tests on real hardware are not finished.
 

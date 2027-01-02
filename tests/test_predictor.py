@@ -150,6 +150,41 @@ def test_stove_does_not_spoil_the_learning(room, power):
     assert control.tau <= 2
 
 
+@pytest.mark.parametrize("seed", range(4))
+@pytest.mark.parametrize("tau", [0.5, 1.5])
+def test_weak_floor_in_a_real_room(seed, tau):
+    """A room measured by a user, where 0.7.0 let the temperature fall 0.7 °C.
+
+    The floor gives little heat: 0.18 °C per hour between closed and open. In the day,
+    the room needed almost no heat. At night, the valve must be open most of the time.
+    The sensor flickers between two steps, which looked like a very slow floor.
+    """
+    rng, target = random.Random(seed), 22.8
+    control = PredictiveControl(hysteresis=0.3, min_phase_seconds=MIN_PHASE)
+    travel = ValveTravel(180, 180, is_open=False)
+    air, heat, demand, changed = target, 0.0, False, -HOUR
+    lowest = [target] * 3
+    for now in range(0, int(3.5 * DAY), 60):
+        clock = (now / HOUR + 11) % 24
+        need = 0.62 if clock >= 21.5 or clock < 9.5 else 0.08
+        need += 0.06 * math.sin(now / HOUR / 5 + seed)
+        position = travel.position(now)
+        heat += (position - heat) / tau / 60
+        air += 0.18 * (heat - need) / 60
+        measured = round(air + rng.gauss(0, 0.02), 1)
+        control.advance(now, position, measured, target=target)
+        wanted = control.wants_heat(target, measured, demand)
+        if wanted != demand and now - changed >= MIN_PHASE:
+            demand, changed = wanted, now
+            travel.command(wanted, now)
+        night = int((now / HOUR - 1) // 24)
+        if 0 <= night < 3:
+            lowest[night] = min(lowest[night], air)
+    # The first night is partly spent with the initial hysteresis.
+    assert lowest[0] > target - 0.6
+    assert min(lowest[1:]) > target - 0.15
+
+
 def test_learning_continues_after_other_heat():
     control = PredictiveControl(hysteresis=0.3, min_phase_seconds=MIN_PHASE)
 
